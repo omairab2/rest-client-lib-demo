@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+coverage/
+.vercel/
+*.local
+.DS_Store
+.env
+.env.local
+npm-debug.log*
+pnpm-debug.log*
+*.tgz

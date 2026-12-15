@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck http-core
+        run: pnpm --filter http-core typecheck
+
+      - name: Lint http-core
+        run: pnpm --filter http-core lint
+
+      - name: Test http-core (unit + integración)
+        run: pnpm --filter http-core test:ci
+
+      - name: Build http-core (paquete distribuible)
+        run: pnpm --filter http-core build
+
+      - name: Pack http-core
+        run: cd packages/http-core && pnpm pack
+
+      - name: Typecheck & test app-accounts
+        run: |
+          pnpm --filter app-accounts exec tsc -b
+          pnpm --filter app-accounts test
+
+      - name: Typecheck & test app-movements
+        run: |
+          pnpm --filter app-movements exec tsc -b
+          pnpm --filter app-movements test
+
+      - name: Build app-accounts
+        run: pnpm --filter app-accounts build
+
+      - name: Build app-movements
+        run: pnpm --filter app-movements build
+
+      - name: Upload http-core package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: http-core-package
+          path: packages/http-core/*.tgz

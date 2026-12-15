@@ -1,0 +1,20 @@
+{
+  "name": "rest-client-lib-demo",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Librería TypeScript para consumo estandarizado de servicios REST, con dos consumidores de ejemplo (Cuentas y Movimientos).",
+  "scripts": {
+    "build": "pnpm --filter ./packages/http-core build",
+    "test": "pnpm --filter ./packages/http-core test",
+    "test:ci": "pnpm --filter ./packages/http-core test:ci",
+    "lint": "pnpm -r lint",
+    "dev:accounts": "pnpm --filter ./packages/app-accounts dev",
+    "dev:movements": "pnpm --filter ./packages/app-movements dev",
+    "build:accounts": "pnpm --filter ./packages/app-accounts build",
+    "build:movements": "pnpm --filter ./packages/app-movements build"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "packageManager": "pnpm@11.3.0"
+}
