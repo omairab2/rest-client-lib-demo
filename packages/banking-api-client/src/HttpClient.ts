@@ -10,12 +10,21 @@ import type {
 import { FetchHttpTransport } from "./FetchHttpTransport";
 import { HttpError } from "./HttpError";
 
+/**
+ * Cliente HTTP configurable y agnóstico de framework. Ofrece operaciones REST
+ * tipadas (`get`/`post`/`put`/`delete`), normaliza los errores como `HttpError`
+ * y delega el envío real de cada petición a un `HttpTransport` intercambiable.
+ */
 export class HttpClient {
   private readonly baseURL: string;
   private headers: HttpHeaders;
   private readonly timeoutMs?: number;
   private readonly transport: HttpTransport;
 
+  /**
+   * @param config - URL base, encabezados por defecto y timeout del cliente.
+   * @param transport - Transporte a usar en vez de `FetchHttpTransport`, por ejemplo en pruebas.
+   */
   constructor(config: HttpClientConfig, transport?: HttpTransport) {
     this.baseURL = config.baseURL.replace(/\/$/, "");
     // Los transportes inyectados siguen recibiendo Content-Type JSON, como en 1.0.0.
@@ -27,27 +36,46 @@ export class HttpClient {
     this.transport = transport ?? new FetchHttpTransport();
   }
 
+  /** Agrega o reemplaza un encabezado por defecto, enviado en toda petición futura. */
   setHeader(key: string, value: string): void {
     this.headers = { ...this.headers, [key]: value };
   }
 
+  /** Quita un encabezado por defecto. No falla si no existía. */
   removeHeader(key: string): void {
     const { [key]: _removed, ...rest } = this.headers;
     this.headers = rest;
   }
 
+  /**
+   * Petición `GET` tipada.
+   * @param path - Ruta relativa a `baseURL`, por ejemplo `"/accounts/1"`.
+   * @throws {HttpError} Si la respuesta no es exitosa, hay timeout, se cancela o falla la red.
+   */
   get<T>(path: string, config?: RequestConfig): Promise<ApiResponse<T>> {
     return this.executeRequest<T>("GET", path, undefined, config);
   }
 
+  /**
+   * Petición `POST` tipada. El `body` se serializa como JSON.
+   * @throws {HttpError} Si la respuesta no es exitosa, hay timeout, se cancela o falla la red.
+   */
   post<T>(path: string, body?: unknown, config?: RequestConfig): Promise<ApiResponse<T>> {
     return this.executeRequest<T>("POST", path, body, config);
   }
 
+  /**
+   * Petición `PUT` tipada. El `body` se serializa como JSON.
+   * @throws {HttpError} Si la respuesta no es exitosa, hay timeout, se cancela o falla la red.
+   */
   put<T>(path: string, body?: unknown, config?: RequestConfig): Promise<ApiResponse<T>> {
     return this.executeRequest<T>("PUT", path, body, config);
   }
 
+  /**
+   * Petición `DELETE` tipada.
+   * @throws {HttpError} Si la respuesta no es exitosa, hay timeout, se cancela o falla la red.
+   */
   delete<T>(path: string, config?: RequestConfig): Promise<ApiResponse<T>> {
     return this.executeRequest<T>("DELETE", path, undefined, config);
   }
@@ -114,7 +142,14 @@ function withTimeout(
   };
 }
 
-/** Emite un estado de carga y luego uno de éxito o error. */
+/**
+ * Ejecuta una petición y notifica sus estados de carga, sin acoplarse a
+ * ningún framework. Llama a `onStateChange` primero con `loading: true`, y
+ * luego una vez más con el resultado o el error.
+ *
+ * @param request - Función que dispara la petición (ej. `() => client.get("/accounts")`).
+ * @param onStateChange - Callback invocado en cada cambio de estado.
+ */
 export async function runRequest<T>(
   request: () => Promise<ApiResponse<T>>,
   onStateChange: (state: RequestState<T>) => void

@@ -10,3 +10,7 @@ coverage/
 npm-debug.log*
 pnpm-debug.log*
 *.tgz
+
+# Guía personal de sustentación, no es parte del entregable del challenge.
+docs/DEFENSA.md
+

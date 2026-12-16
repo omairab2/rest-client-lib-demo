@@ -1,6 +1,11 @@
 import type { ApiResponse, HttpHeaders, HttpMethod, HttpTransport } from "./types";
 import { HttpError } from "./HttpError";
 
+/**
+ * Transporte por defecto de `HttpClient`, basado en `fetch` nativo. Serializa
+ * el `body` como JSON, parsea la respuesta y normaliza cualquier fallo como
+ * `HttpError`.
+ */
 export class FetchHttpTransport implements HttpTransport {
   async request<T>(
     method: HttpMethod,
