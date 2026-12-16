@@ -67,7 +67,7 @@ for (const app of apps) {
   }
 
   const frame = document.createElement("iframe");
-  const url = new URL(app.url);
+  const url = new URL(app.url, window.location.href);
   app.frame = frame;
   app.origin = url.origin;
   frame.title = app.title;

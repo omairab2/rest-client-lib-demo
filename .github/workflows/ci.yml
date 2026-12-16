@@ -9,6 +9,8 @@ on:
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
+    env:
+      PAGES_BASE: /${{ github.event.repository.name }}/
     steps:
       - uses: actions/checkout@v4
 
@@ -48,16 +50,49 @@ jobs:
           pnpm --filter app-movements test
 
       - name: Build app-accounts
-        run: pnpm --filter app-accounts build
+        run: pnpm --filter app-accounts build --base "${PAGES_BASE}cuentas/"
 
       - name: Build app-movements
-        run: pnpm --filter app-movements build
+        run: pnpm --filter app-movements build --base "${PAGES_BASE}movimientos/"
 
       - name: Build app-portal
-        run: pnpm --filter app-portal build
+        env:
+          VITE_ACCOUNTS_URL: /${{ github.event.repository.name }}/cuentas/
+          VITE_MOVEMENTS_URL: /${{ github.event.repository.name }}/movimientos/
+        run: pnpm --filter app-portal build --base "$PAGES_BASE"
 
       - name: Upload banking-api-client package artifact
         uses: actions/upload-artifact@v4
         with:
           name: banking-api-client-package
           path: packages/banking-api-client/*.tgz
+
+      - name: Assemble Pages site
+        if: github.event_name == 'push'
+        run: |
+          mkdir -p site/cuentas site/movimientos
+          cp -R packages/app-portal/dist/. site/
+          cp -R packages/app-accounts/dist/. site/cuentas/
+          cp -R packages/app-movements/dist/. site/movimientos/
+
+      - name: Upload Pages site
+        if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy-demo:
+    if: github.event_name == 'push'
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: github-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy demo to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

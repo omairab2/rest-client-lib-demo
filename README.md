@@ -6,6 +6,8 @@ Monorepo con una librería TypeScript (`banking-api-client`) para el consumo est
 
 Ejercicio de arquitectura "frontend platform engineering": simula el caso de múltiples equipos de un mismo producto implementando capacidades comunes de forma independiente, y propone una librería compartida como solución.
 
+[Abrir la demo de la librería](https://omairab2.github.io/rest-client-lib-demo/). El portal reúne los dos ejemplos interactivos; no necesita un backend ni una cuenta bancaria.
+
 ## Estructura
 
 ```
@@ -122,6 +124,8 @@ Ver [docs/ADR.md](./docs/ADR.md) para el detalle y la justificación de cada dec
 ## CI/CD
 
 [.github/workflows/ci.yml](./.github/workflows/ci.yml) ejecuta en cada push/PR: typecheck, lint, tests (unitarios + integración) y build de los tres paquetes, además de generar el paquete distribuible de `banking-api-client` (`pnpm pack`) como artifact.
+
+Los pushes a `main` también publican un único sitio en GitHub Pages después de que pasen las pruebas. Los dos consumidores viven en las subcarpetas `cuentas/` y `movimientos/`, con rutas de detalle mediante `#` y un service worker de MSW por subcarpeta. El despliegue no publica la librería en npm.
 
 ## Documentación por paquete
 

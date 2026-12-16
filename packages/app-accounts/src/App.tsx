@@ -1,12 +1,14 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, HashRouter, Route, Routes } from "react-router-dom";
 import { AccountsList } from "./pages/AccountsList";
 import { AccountDetail } from "./pages/AccountDetail";
 import { AppShell, DemoScenarioPanel, DemoScenarioProvider } from "demo-ui";
 
+const Router = import.meta.env.BASE_URL === "/" ? BrowserRouter : HashRouter;
+
 function App() {
   return (
     <DemoScenarioProvider>
-      <BrowserRouter>
+      <Router>
       <AppShell section="accounts">
         <DemoScenarioPanel />
         <Routes>
@@ -14,7 +16,7 @@ function App() {
           <Route path="/accounts/:id" element={<AccountDetail />} />
         </Routes>
       </AppShell>
-      </BrowserRouter>
+      </Router>
     </DemoScenarioProvider>
   );
 }
