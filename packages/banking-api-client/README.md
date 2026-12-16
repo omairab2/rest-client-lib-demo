@@ -8,17 +8,19 @@ El nombre refleja la demo bancaria, pero su implementación no conoce ningún do
 
 ### Desde GitHub Releases
 
-Descarga [`banking-api-client-1.0.0.tgz`](https://github.com/omairab2/rest-client-lib-demo/releases/download/v1.0.0/banking-api-client-1.0.0.tgz) de la [release pública](https://github.com/omairab2/rest-client-lib-demo/releases/tag/v1.0.0). No necesitas cuenta ni token. Guarda el archivo en la raíz de tu proyecto y usa el gestor de paquetes que ya tengas:
+Descarga el `.tgz` de la [release pública](https://github.com/omairab2/rest-client-lib-demo/releases/latest). No necesitas cuenta ni token. Guarda el archivo en la raíz de tu proyecto y usa el gestor de paquetes que ya tengas:
 
 ```bash
-npm install ./banking-api-client-1.0.0.tgz
-# o: pnpm add ./banking-api-client-1.0.0.tgz
-# o: yarn add ./banking-api-client-1.0.0.tgz
+npm install ./banking-api-client-1.0.1.tgz
+# o: pnpm add ./banking-api-client-1.0.1.tgz
+# o: yarn add ./banking-api-client-1.0.1.tgz
 ```
+
+El paquete no se publica en npm: `npm install banking-api-client` no instala el artefacto de este repositorio.
 
 ### Dentro del monorepo
 
-Dentro de este monorepo, cualquier paquete en `packages/` puede declararla como dependencia de workspace:
+Este repositorio usa **pnpm** por sus workspaces. Dentro del monorepo, cualquier paquete en `packages/` puede declarar la librería como dependencia de workspace:
 
 ```json
 {
@@ -28,7 +30,7 @@ Dentro de este monorepo, cualquier paquete en `packages/` puede declararla como 
 }
 ```
 
-Fuera del monorepo, genera el `.tgz` con `pnpm pack` desde este paquete e instálalo con `npm install <ruta-al-paquete.tgz>`. `npm install banking-api-client` solo correspondería después de publicarlo en un registry; este repositorio no implica que ese nombre esté publicado ni disponible en npm.
+Si prefieres generar el `.tgz` localmente, ejecuta `pnpm build` y luego `pnpm pack` en el directorio de este paquete. Instala el archivo resultante como en el ejemplo anterior.
 
 ## Uso básico
 
@@ -37,7 +39,6 @@ import { HttpClient } from "banking-api-client";
 
 const client = new HttpClient({
   baseURL: "https://jsonplaceholder.typicode.com",
-  headers: { "Content-Type": "application/json" },
   timeoutMs: 8000,
 });
 
@@ -53,6 +54,17 @@ console.log(response.data); // Account[]
 // POST
 await client.post<Account>("/users", { name: "Nueva cuenta" });
 ```
+
+El transporte por defecto serializa el body como JSON y añade `Content-Type: application/json` si no configuraste otro. Si no hay body, no añade ese encabezado; si lo configuras explícitamente, sí se envía.
+
+## Compatibilidad
+
+La librería se compila a **ES2020**, sin dependencias en tiempo de ejecución, y se distribuye en ESM y CommonJS. Solo necesita `fetch` y `AbortController`:
+
+- **Navegadores:** cualquier navegador moderno con esas APIs. No usa `AbortSignal.any` ni `AbortSignal.timeout`, que son más recientes.
+- **Node.js:** el transporte por defecto usa `fetch` global, disponible sin habilitar flags desde Node.js 18.
+
+En un entorno sin `fetch`, inyecta un `HttpTransport` propio o un polyfill; el resto del cliente no cambia.
 
 ## Manejo de errores
 
@@ -111,7 +123,7 @@ const mockTransport = {
 const client = new HttpClient({ baseURL: "https://api.test" }, mockTransport);
 ```
 
-Ver [`tests/HttpClient.test.ts`](./tests/HttpClient.test.ts) para más ejemplos, y [`tests/integration.test.ts`](./tests/integration.test.ts) para pruebas de integración reales contra JSONPlaceholder.
+Ver [`tests/HttpClient.test.ts`](./tests/HttpClient.test.ts) y [`tests/FetchHttpTransport.test.ts`](./tests/FetchHttpTransport.test.ts) para pruebas sin red real, y [`tests/integration.test.ts`](./tests/integration.test.ts) para pruebas de integración contra JSONPlaceholder.
 
 ## Scripts
 

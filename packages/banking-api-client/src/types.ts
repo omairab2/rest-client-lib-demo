@@ -1,5 +1,5 @@
 /**
- * Métodos HTTP soportados por el cliente.
+ * Métodos aceptados por el transporte HTTP.
  */
 export type HttpMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
 

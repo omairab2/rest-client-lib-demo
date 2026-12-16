@@ -25,11 +25,7 @@ describe("HttpClient", () => {
     const response = await client.get<{ id: number; name: string }>("/accounts/1");
 
     expect(response.data).toEqual({ id: 1, name: "Cuenta Ahorros" });
-    expect(transport.request).toHaveBeenCalledWith(
-      "GET",
-      "https://api.test/accounts/1",
-      expect.objectContaining({ headers: expect.objectContaining({ "Content-Type": "application/json" }) })
-    );
+    expect(transport.request).toHaveBeenCalledWith("GET", "https://api.test/accounts/1", expect.anything());
   });
 
   it("hace un POST enviando el body correcto", async () => {
@@ -75,9 +71,9 @@ describe("HttpClient", () => {
     await client.get("/ping", { headers: { "X-Trace-Id": "abc-123" } });
 
     expect(capturedHeaders).toMatchObject({
+      "Content-Type": "application/json",
       "X-App": "accounts",
       "X-Trace-Id": "abc-123",
-      "Content-Type": "application/json",
     });
   });
 
@@ -134,5 +130,18 @@ describe("HttpClient", () => {
     await client.get("movements");
 
     expect(urlsCalled).toEqual(["https://api.test/accounts", "https://api.test/movements"]);
+  });
+
+  it("cancela por timeout y respeta una señal que ya estaba cancelada", async () => {
+    const transport = createMockTransport((_method, _url, { signal }) => new Promise((resolve, reject) => {
+      if (signal?.aborted) return resolve({ data: "cancelada", status: 200, headers: {} });
+      signal?.addEventListener("abort", () => reject(new Error("timeout")));
+    }));
+    const client = new HttpClient({ baseURL: "https://api.test", timeoutMs: 20 }, transport);
+    const cancelled = new AbortController();
+    cancelled.abort();
+
+    await expect(client.get("/lenta")).rejects.toThrow("timeout");
+    expect((await client.get("/lenta", { signal: cancelled.signal })).data).toBe("cancelada");
   });
 });

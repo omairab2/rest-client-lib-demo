@@ -13,12 +13,18 @@ export class FetchHttpTransport implements HttpTransport {
     options: { headers: HttpHeaders; body?: unknown; signal?: AbortSignal }
   ): Promise<ApiResponse<T>> {
     let response: Response;
+    const hasBody = options.body !== undefined;
+    // Sin body no se envía Content-Type, para evitar una consulta CORS previa innecesaria.
+    const headers =
+      hasBody && !hasHeader(options.headers, "content-type")
+        ? { "Content-Type": "application/json", ...options.headers }
+        : options.headers;
 
     try {
       response = await fetch(url, {
         method,
-        headers: options.headers,
-        body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+        headers,
+        body: hasBody ? JSON.stringify(options.body) : undefined,
         signal: options.signal,
       });
     } catch (cause) {
@@ -56,4 +62,8 @@ function safeJsonParse(text: string): unknown {
   } catch {
     return text;
   }
+}
+
+function hasHeader(headers: HttpHeaders, name: string): boolean {
+  return Object.keys(headers).some((key) => key.toLowerCase() === name);
 }

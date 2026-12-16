@@ -1,6 +1,6 @@
 {
   "name": "banking-api-client",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Cliente HTTP agnóstico de framework: operaciones REST tipadas, manejo centralizado de errores y estados de carga.",
   "type": "module",
   "main": "./dist/index.cjs",

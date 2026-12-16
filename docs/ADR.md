@@ -1,12 +1,12 @@
 # Decisiones arquitectónicas (ADR)
 
-Documento breve con las decisiones de diseño más relevantes de este proyecto y su justificación. El objetivo es que cada decisión sea defendible: por qué se tomó y qué se descartó conscientemente.
+Decisiones de diseño de `banking-api-client` y su justificación: por qué se tomó cada una y qué se descartó conscientemente.
 
 ## 1. Librería "headless" (agnóstica de framework)
 
 **Decisión:** `banking-api-client` no tiene ninguna dependencia de UI (React, Angular, etc.). Expone una clase `HttpClient` con métodos `get/post/put/delete`, tipados genéricamente, más un helper `runRequest` que estandariza el patrón `{ data, loading, error }` sin acoplarlo a ningún framework.
 
-**Por qué:** El enunciado pide una librería "independiente de frameworks específicos". Si la librería conociera React (hooks, contexto, etc.), un equipo con Angular o Vue no podría reutilizarla sin reescribirla.
+**Por qué:** Mantener el núcleo independiente de React permite que una app Angular, Vue o sin framework use el mismo cliente sin incorporar dependencias de interfaz ajenas.
 
 **Qué se descartó:** Paquetes de adaptadores dedicados por framework (ej. `banking-api-client-react`, `banking-api-client-angular`). Las apps React comparten un hook simple (`useApiRequest`) en `demo-ui`, que conecta `runRequest` al ciclo de vida de React, aborta peticiones al desmontar y permite reintentar consultas. La librería HTTP sigue siendo agnóstica de framework.
 
@@ -18,21 +18,21 @@ Documento breve con las decisiones de diseño más relevantes de este proyecto y
 
 ## 3. Errores normalizados en una sola clase (`HttpError`)
 
-**Decisión:** Cualquier falla (de red, timeout, o respuesta HTTP no exitosa) se envuelve en una única clase `HttpError`, con `statusCode` (`0` para errores de red) y el `body` de la respuesta si existe.
+**Decisión:** El transporte por defecto presenta fallos de red, timeout y respuestas HTTP no exitosas como `HttpError`, con `statusCode` (`0` si `fetch` falla sin obtener una respuesta) y el `body` de la respuesta si existe.
 
-**Por qué:** El enunciado pide "manejo centralizado de errores". Con un único tipo de error, todos los consumidores escriben la misma lógica de manejo (`if (error instanceof HttpError)`) sin duplicar parsing de distintos formatos de error.
+**Por qué:** Los consumidores pueden identificar el error con `error instanceof HttpError` sin duplicar la normalización. Cada app conserva la decisión sobre el mensaje y la acción de recuperación.
 
 ## 4. Configuración de headers, incluido `Authorization`
 
 **Decisión:** El constructor de `HttpClient` acepta `headers` (aplicados a todas las requests) y expone `setHeader`/`removeHeader` para actualizarlos dinámicamente — por ejemplo, para setear un token `Authorization: Bearer <token>` tras un login.
 
-**Por qué:** El enunciado pide "configuración de encabezados"; un header de autenticación es un caso de uso directo de esa misma feature, relevante en un entorno bancario.
+**Por qué:** La aplicación puede enviar credenciales o metadatos de su API mediante la misma configuración de encabezados, sin delegar la gestión de sesión al cliente HTTP.
 
 **Qué se descartó deliberadamente:** Lógica de refresh de tokens, almacenamiento de sesión, o validación de orígenes permitidos. Esa es responsabilidad de una capa de autenticación superior, no del cliente HTTP — mezclarla aquí violaría separación de responsabilidades y agregaría alcance no solicitado.
 
 ## 5. Versionamiento y evolución
 
-**Decisión:** SemVer manual (sin tooling adicional como Nx/Changesets), documentado en [`CHANGELOG.md`](../CHANGELOG.md) de la librería:
+**Decisión:** SemVer manual (sin tooling adicional como Nx/Changesets), documentado en [`CHANGELOG.md`](../packages/banking-api-client/CHANGELOG.md) de la librería:
 
 - **PATCH:** correcciones sin cambiar la API pública.
 - **MINOR:** nuevas capacidades (ej. nuevo método, nuevo campo opcional de config) que no rompen consumidores existentes.
@@ -40,18 +40,30 @@ Documento breve con las decisiones de diseño más relevantes de este proyecto y
 
 **Por qué:** Es la estrategia estándar de la industria para librerías npm, fácil de explicar y de verificar, sin requerir herramientas de automatización que no aportan valor para el alcance de este proyecto.
 
-## 6. API bancaria simulada en un paquete separado
+## 6. Compatibilidad, timeout y cancelación
 
-`mock-api` contiene contratos, datos ficticios y handlers MSW. Cada aplicación inicia su worker antes de renderizar; `banking-api-client` sigue usando fetch sin conocer los mocks. El mismo conjunto de handlers se usa en las pruebas de integración con MSW en Node.
+**Decisión:** La librería se compila a ES2020, no tiene dependencias en tiempo de ejecución y solo requiere `fetch` y `AbortController`. El timeout y la cancelación del consumidor se combinan con un único `AbortController` interno.
 
-Esto evita adaptar publicaciones y usuarios de una API pública como transacciones y cuentas. POST, PUT y DELETE actualizan el estado en memoria durante la navegación; recargar restaura los datos iniciales. Cada app tiene su propia instancia, sin sincronización entre ellas. Los mocks se distribuyen en las apps de esta demo, pero no en el paquete HTTP.
+**Por qué:** Equipos con navegadores o versiones de Node distintas deben poder adoptarla. El transporte por defecto usa `fetch` global, disponible sin habilitar flags desde Node.js 18. El paquete no impone una versión de Node para no bloquear a quien inyecta su propio transporte.
 
-## 7. Escenarios de demo y estados de interfaz
+**Qué se descartó:** `AbortSignal.any` y `AbortSignal.timeout`. Reducirían el código, pero exigen navegadores y entornos más recientes. Tampoco se usa `super(message, { cause })` en `HttpError`, porque requiere ES2022. En un entorno sin `fetch`, el consumidor puede inyectar su propio `HttpTransport`.
 
-El panel compartido configura escenarios por operación mediante headers que interpreta MSW: demora, error 500, vacío y 404. El timeout usa la configuración real del cliente, no resultados artificiales en los componentes.
+**Detalle:** El cliente por defecto agrega `Content-Type: application/json` solo cuando hay body y el consumidor no definió otro. Así, ese encabezado no dispara por sí solo un preflight CORS en una consulta `GET`. Los transportes inyectados conservan los encabezados que ya recibían.
 
-Las consultas distinguen carga, éxito, vacío y error, permiten reintentar y abortan internamente al desmontar o cambiar de escenario, sin ofrecer cancelación manual. Las mutaciones deshabilitan controles mientras están pendientes y conservan los datos editados ante un fallo. No se reintentan escrituras automáticamente.
+## 7. Capacidades fuera del núcleo HTTP
 
-Restablecer el escenario no reinicia el estado del mock. Los handlers comprueban la cancelación tras la demora antes de modificar los datos; esa garantía es exclusiva de la simulación y no implica rollback de operaciones en servidores reales.
+**Decisión:** Estandarizar el envío de peticiones, los errores y los estados de carga sin imponer políticas que dependen de la API o del producto.
 
-El portal ofrece un control general y comunica la selección a los iframes con `postMessage`, usando orígenes explícitos y validación del emisor y del payload. El nombre del iframe identifica la integración y el origen del portal, y se conserva al navegar o recargar una ruta interna. Los consumidores ocultan el control local solo después de recibir una selección válida del portal; abiertos de forma independiente, mantienen su panel. Las opciones y el contrato de estos mensajes viven en `mock-api/scenarios`, nunca en la librería HTTP.
+| No incluido | Motivo |
+|---|---|
+| Reintentos automáticos y backoff | No todas las operaciones se pueden repetir con seguridad. Una escritura que vence puede haberse aplicado en el servidor; antes de repetirla hay que considerar idempotencia y las reglas de la API. |
+| Caché, invalidación y deduplicación de consultas | Qué datos se pueden reutilizar y cuándo dejan de ser válidos depende del dominio. Puede resolverse en una capa de datos sobre el cliente. |
+| Paginación y filtros de negocio | Los contratos varían entre APIs (por ejemplo, cursor u offset). Los consumidores pueden construir sus consultas sin imponer un modelo común en el cliente HTTP. |
+| Validación de esquemas en ejecución | Los genéricos de TypeScript describen el tipo esperado, pero no validan el JSON recibido. Si una API requiere esa garantía, el consumidor puede validar la respuesta con el esquema de su dominio. |
+| Método `PATCH` | No es necesario para las operaciones actuales. Agregarlo después sería un cambio `MINOR`, sin afectar a los consumidores existentes. |
+
+## 8. Demo de integración, fuera del paquete
+
+**Decisión:** El portal, las apps de Cuentas y Movimientos, la API simulada con MSW (`mock-api`) y los componentes de `demo-ui` existen solo para demostrar la integración. Ninguno se incluye en el paquete instalable.
+
+**Por qué:** La librería sigue usando `fetch` sin conocer los mocks ni los escenarios de error. La demo los activa con un encabezado propio (`X-Demo-Scenario`) que solo interpreta MSW. Así se pueden mostrar carga, errores y timeout reales sin depender de un backend ni contaminar el núcleo HTTP.

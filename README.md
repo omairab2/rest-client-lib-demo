@@ -1,112 +1,41 @@
 # banking-api-client
 
-**[Descargar la librería (.tgz)](https://github.com/omairab2/rest-client-lib-demo/releases/download/v1.0.0/banking-api-client-1.0.0.tgz)** · **[Abrir la demo en el navegador](https://omairab2.github.io/rest-client-lib-demo/)**
+Cliente HTTP reutilizable para aplicaciones web en TypeScript. `banking-api-client` estandariza cómo se hacen las peticiones REST y se manejan los errores y los estados de carga, sin depender de un framework ni de un dominio de negocio.
 
-No requiere instalación ni un backend. En el portal puedes consultar una cuenta, registrar un movimiento simulado o activar **Servicio no disponible · 503** desde **Escenarios de demo**. Cuentas y Movimientos usan la misma librería y deciden cómo mostrar sus resultados y errores.
+**[Descargar la librería (.tgz)](https://github.com/omairab2/rest-client-lib-demo/releases/latest)** · **[Abrir la demo en el navegador](https://omairab2.github.io/rest-client-lib-demo/)**
 
-## Qué ofrece la librería
+## Qué ofrece
 
-`banking-api-client` es una librería TypeScript para consumir APIs REST sin depender de un framework. Centraliza peticiones `GET`, `POST`, `PUT` y `DELETE` con respuestas tipadas, encabezados configurables, errores normalizados y un helper para manejar los estados de carga. Las dos aplicaciones React del repositorio son ejemplos de integración, no dependencias de la librería.
+- **Peticiones REST tipadas** con `GET`, `POST`, `PUT` y `DELETE`. Cada respuesta incluye los datos, el código HTTP y los encabezados.
+- **Configuración compartida** de URL base, encabezados y tiempo límite, con opciones por petición y soporte para `AbortSignal`.
+- **Errores normalizados** con `HttpError`. La librería identifica el fallo; cada aplicación decide qué mensaje mostrar y cómo recuperarse.
+- **Estados de carga reutilizables** con `runRequest`, sin importar React ni otro framework de UI.
 
-[Instalación, paquete distribuible y ejemplos de uso](./packages/banking-api-client/README.md)
+## Ventajas para los equipos
 
-## Estructura
+- **Menos código duplicado:** la configuración HTTP, la normalización de errores y el ciclo de carga se mantienen una vez, en lugar de reimplementarlos en cada app.
+- **Un contrato común sin imponer la interfaz:** dos apps pueden recibir el mismo `503` y decidir distinto: ofrecer reintentar una consulta o conservar un formulario sin reenviarlo.
+- **Pruebas más simples:** un transporte intercambiable permite probar el cliente sin depender de una red real.
+- **Adopción independiente:** cada equipo instala el mismo paquete y actualiza su versión a su ritmo, sin tener que cambiar de framework.
 
-```
-packages/
-├── banking-api-client/        # Librería compartida: HttpClient, HttpError, estados de carga
-├── mock-api/         # MSW: endpoints bancarios y datos ficticios en memoria
-├── app-accounts/      # Consumidor A — Cuentas: listado, detalle, loading/error
-├── app-movements/    # Consumidor B — Movimientos: listado, detalle, registro (POST)
-├── demo-ui/          # Estados visuales compartidos por los consumidores
-└── app-portal/       # Portal que muestra ambos consumidores en paneles
-```
+## Instalación y uso
 
-Ambas apps utilizan `banking-api-client` para enviar peticiones a `/api`. El paquete `mock-api` activa MSW antes de renderizar cada aplicación e intercepta esas peticiones, sin servidor adicional ni API pública. La librería HTTP sigue siendo genérica: no depende de MSW ni de los contratos bancarios.
-
-Los movimientos registrados, editados y eliminados se conservan **en memoria mientras se navega dentro de la aplicación**. Al recargar se restauran los datos iniciales. Cada consumidor tiene su propia instancia: compartir el paquete no sincroniza el estado entre pestañas ni aplicaciones.
-
-Los mocks están activos también en el build publicado, intencionalmente para esta demo. Un producto real sustituiría ese arranque y la URL base por un backend real.
-
-### Endpoints simulados
-
-| Método | Ruta | Comportamiento |
-|---|---|---|
-| GET | `/api/accounts`, `/api/accounts/:id` | Cuentas, números enmascarados y saldos ficticios |
-| GET | `/api/movement-types` | Catálogo del selector |
-| GET | `/api/movements`, `/api/movements/:id` | Listado y detalle |
-| POST | `/api/movements` | Registro con respuesta 201 |
-| PUT | `/api/movements/:id` | Edición desde la fila |
-| DELETE | `/api/movements/:id` | Eliminación confirmada, respuesta 204 |
-
-Los recursos inexistentes devuelven 404 y los movimientos inválidos 400. Para pruebas controladas se admiten `?fail=true` (error 500) y `?delay=2000` (demora en milisegundos, máximo 5000); sin parámetros hay una demora de 200 ms. Las pruebas de integración de Movimientos verifican estos escenarios con el cliente real y MSW en Node.
-
-Cada listado muestra los tres registros de ejemplo devueltos por una sola petición.
-
-## Ejecución rápida
-
-Requiere Node.js 24 y pnpm 11:
+Descarga el `.tgz` de la [release pública](https://github.com/omairab2/rest-client-lib-demo/releases/latest) e instálalo con el gestor de paquetes que ya use tu proyecto:
 
 ```bash
-pnpm install
-pnpm dev              # construye la librería y levanta portal y consumidores
+npm install ./banking-api-client-1.0.1.tgz
+# o: pnpm add ./banking-api-client-1.0.1.tgz
+# o: yarn add ./banking-api-client-1.0.1.tgz
 ```
 
-Abre **http://localhost:4410** para ver ambas aplicaciones. En móvil se muestran una debajo de la otra. El portal usa iframes: los consumidores siguen siendo aplicaciones independientes y deben estar ejecutándose en los puertos 4210 y 4310. Para ejecutarlos por separado:
+```ts
+import { HttpClient } from "banking-api-client";
 
-```bash
-pnpm --filter banking-api-client build
-pnpm dev:accounts     # http://localhost:4210
-pnpm dev:movements    # en otra terminal
+const client = new HttpClient({ baseURL: "https://api.example.com" });
+const { data } = await client.get<{ id: number; name: string }[]>("/products");
 ```
 
-`dev:accounts` y `dev:movements` usan los puertos 4210 y 4310, respectivamente.
-
-### Pruebas
-
-```bash
-pnpm test             # pruebas de banking-api-client (unitarias + integración real contra JSONPlaceholder)
-pnpm --filter app-accounts test
-pnpm --filter app-movements test
-```
-
-Las pruebas de los consumidores no dependen de Internet. Las pruebas de integración heredadas de `banking-api-client` todavía consultan JSONPlaceholder, por separado de la demo bancaria.
-
-### Escenarios interactivos
-
-El portal incluye un único panel desplegable **Escenarios de demo** que controla ambos consumidores. Al abrir una app por separado, conserva su propio panel:
-
-| Escenario | Comportamiento |
-|---|---|
-| Normal · 200, respuesta lenta · 200 | Respuesta habitual o demorada, con CRUD en memoria |
-| Lista vacía · 200 | Listado sin resultados, sin borrar datos |
-| 400, 401, 403, 405, 408, 409, 415, 422 y 429 | El servicio responde ese código sin modificar datos |
-| No encontrado · 404 | Error 404 al abrir un detalle, sin eliminar el registro |
-| 500, 502, 503 y 504 | Errores de servidor, con reintento y sin perder el formulario |
-| Tiempo de espera del cliente | Timeout real a los 600 ms; no hay código HTTP porque no llega respuesta |
-
-**Aplicar a** permite elegir Consultas, Registrar, Editar o Eliminar. En el portal, las consultas afectan a ambas apps; las escrituras solo a Movimientos. Así se pueden probar fallos de POST/PUT/DELETE sin impedir que carguen el listado o los tipos del formulario. Vacío y 404 solo se aplican a consultas.
-
-Las consultas muestran el estado de carga y permiten reintentar ante un error. Al salir de una pantalla o cambiar de escenario, se abortan internamente las peticiones pendientes y se ignoran las respuestas tardías; no hay cancelación manual.
-
-Los escenarios permanecen activos al navegar. **Restablecer escenario** vuelve al comportamiento normal sin reiniciar los datos; recargar la app reinicia ambos. Para recuperar una operación fallida, restablece el escenario y vuelve a enviarla; se conservan los campos del formulario. No hay reintentos automáticos de escrituras.
-
-Los controles solo configuran peticiones de esta demo: MSW interpreta el header `X-Demo-Scenario`; `banking-api-client` no conoce los escenarios. El adaptador React y los mensajes accesibles compartidos viven en `demo-ui`.
-
-`demo-ui` también unifica la cabecera de las apps, los skeletons y los mensajes de error con reintento. Los consumidores conservan sus pantallas y lógica de dominio; comparten el estilo visual y los estados de petición, no una dependencia entre aplicaciones.
-
-La demo usa **Nunito Sans**, distribuida localmente mediante Fontsource bajo SIL Open Font License 1.1.
-
-Los mocks evitan aplicar escrituras abortadas durante la demora. En un backend real, un timeout o una cancelación **no garantiza** que el servidor no haya procesado una escritura: antes de reintentar hay que comprobar su resultado y, cuando corresponda, usar idempotencia.
-
-### Build de producción
-
-```bash
-pnpm build             # librería (dist/ con ESM + CJS + .d.ts)
-pnpm build:accounts
-pnpm build:movements
-pnpm build:portal
-```
+El paquete incluye ESM, CommonJS y declaraciones de TypeScript. No está publicado en npm. La [documentación de la librería](./packages/banking-api-client/README.md) explica también cómo generar el paquete localmente y cómo integrar `HttpError` y `runRequest`.
 
 ## Decisiones arquitectónicas
 
@@ -114,16 +43,36 @@ Ver [docs/ADR.md](./docs/ADR.md) para el detalle y la justificación de cada dec
 
 - **Librería headless:** `banking-api-client` no depende de ningún framework de UI — cualquier equipo (React, Angular, Vue) puede adoptarla.
 - **Transporte intercambiable:** `HttpTransport` permite testear sin red real y cambiar la implementación sin afectar la API pública.
-- **Errores normalizados:** toda falla (red, timeout, HTTP no-2xx) se envuelve en una única clase `HttpError`.
+- **Errores normalizados:** el transporte por defecto presenta errores de red, timeout y respuestas HTTP no exitosas como `HttpError`.
 - **Headers configurables:** incluye el caso de `Authorization`, dejando la gestión de sesión/tokens fuera del alcance del cliente HTTP (ver ADR #4).
 
 ## Versionamiento y evolución
 
 `banking-api-client` sigue [Semantic Versioning](https://semver.org/lang/es/): cambios aditivos y retrocompatibles como `MINOR`, cualquier cambio que rompa la API pública como `MAJOR`. Ver [CHANGELOG.md](./packages/banking-api-client/CHANGELOG.md).
 
-## CI/CD
+## Pruebas y automatización
 
-[.github/workflows/ci.yml](./.github/workflows/ci.yml) ejecuta en cada push/PR: typecheck, lint, tests (unitarios + integración) y build de los tres paquetes, además de generar el paquete distribuible de `banking-api-client` (`pnpm pack`) como artifact.
+Este repositorio usa **pnpm** por sus workspaces y su lockfile; para trabajar en él necesitas Node.js 24 y pnpm 11. Los proyectos que consumen la librería pueden usar su propio gestor de paquetes. En Node.js, el transporte por defecto requiere `fetch` global, disponible desde Node.js 18 sin habilitar flags. Desde la raíz:
 
-Los pushes a `main` también publican un único sitio en GitHub Pages después de que pasen las pruebas. Los dos consumidores viven en las subcarpetas `cuentas/` y `movimientos/`, con rutas de detalle mediante `#` y un service worker de MSW por subcarpeta. El despliegue no publica la librería en npm.
+```bash
+pnpm install
+pnpm test    # pruebas unitarias e integración de la librería
+pnpm build   # genera ESM, CommonJS y declaraciones de TypeScript
+```
+
+Las pruebas de integración de la librería consultan JSONPlaceholder. Los consumidores de ejemplo se prueban por separado con MSW, sin depender de una API externa.
+
+[GitHub Actions](./.github/workflows/ci.yml) comprueba tipos, lint y pruebas de la librería, valida los ejemplos y genera el paquete distribuible con `pnpm pack`. El `.tgz` queda disponible como artefacto descargable.
+
+## Demo de integración
+
+**[Probar la demo publicada](https://omairab2.github.io/rest-client-lib-demo/)**. No requiere instalación ni un backend.
+
+- **Cuentas** muestra consultas, detalle, carga y errores. **Movimientos** añade registro, edición y eliminación simulados.
+- En **Escenarios de demo**, elige **Servicio no disponible · 503** para ver cómo se presenta un error en los consumidores. Usa **Restablecer escenario** para volver al modo normal sin borrar los datos.
+- El portal, la interfaz React y la API simulada con MSW se incluyen **solo como ejemplos de integración**. No forman parte del paquete instalable. Los cambios sobre los datos ficticios se mantienen en memoria y se pierden al recargar.
+
+Para ejecutar los ejemplos en local, usa `pnpm dev` después de instalar dependencias y abre `http://localhost:4410`. GitHub Actions publica el portal y ambos ejemplos como un solo sitio en GitHub Pages al pasar las verificaciones en `main`.
+
+La demo usa **Nunito Sans**, distribuida localmente mediante Fontsource bajo SIL Open Font License 1.1.
 

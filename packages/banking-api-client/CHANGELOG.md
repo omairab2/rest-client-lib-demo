@@ -2,6 +2,12 @@
 
 Todas las versiones de `banking-api-client` se documentan aquí siguiendo [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.0.1]
+
+### Fixed
+- Una señal de cancelación que ya estaba cancelada se respetaba solo si no había `timeoutMs`. Ahora la petición se cancela de inmediato en ambos casos, y el listener se elimina al terminar.
+- El cliente por defecto deja de añadir `Content-Type: application/json` en peticiones sin body. Un encabezado explícito sigue enviándose y los transportes inyectados conservan los encabezados que recibían.
+
 ## [1.0.0] - Versión inicial
 
 ### Added

@@ -2,6 +2,7 @@ import type {
   ApiResponse,
   HttpClientConfig,
   HttpHeaders,
+  HttpMethod,
   HttpTransport,
   RequestConfig,
   RequestState,
@@ -24,11 +25,13 @@ export class HttpClient {
   private readonly timeoutMs?: number;
   private readonly transport: HttpTransport;
 
-  constructor(config: HttpClientConfig, transport: HttpTransport = new FetchHttpTransport()) {
+  constructor(config: HttpClientConfig, transport?: HttpTransport) {
     this.baseURL = config.baseURL.replace(/\/$/, "");
-    this.headers = { "Content-Type": "application/json", ...config.headers };
+    this.headers = transport
+      ? { "Content-Type": "application/json", ...config.headers }
+      : { ...config.headers };
     this.timeoutMs = config.timeoutMs;
-    this.transport = transport;
+    this.transport = transport ?? new FetchHttpTransport();
   }
 
   /** Setea o reemplaza un header por defecto para todas las peticiones futuras (ej: Authorization tras login). */
@@ -59,7 +62,7 @@ export class HttpClient {
   }
 
   private async executeRequest<T>(
-    method: "GET" | "POST" | "PUT" | "DELETE",
+    method: HttpMethod,
     path: string,
     body: unknown,
     config?: RequestConfig
@@ -68,12 +71,12 @@ export class HttpClient {
     const headers = { ...this.headers, ...config?.headers };
 
     const timeout = config?.timeoutMs ?? this.timeoutMs;
-    const { signal, cancelTimeout } = withTimeout(timeout, config?.signal);
+    const { signal, cleanup } = withTimeout(timeout, config?.signal);
 
     try {
       return await this.transport.request<T>(method, url, { headers, body, signal });
     } finally {
-      cancelTimeout();
+      cleanup();
     }
   }
 }
@@ -81,23 +84,29 @@ export class HttpClient {
 /**
  * Combina un AbortSignal externo (si lo hay) con un timeout opcional,
  * de forma que cualquiera de los dos pueda cancelar la petición.
+ * Usa solo AbortController para no depender de AbortSignal.any/timeout.
  */
 function withTimeout(
   timeoutMs: number | undefined,
   externalSignal?: AbortSignal
-): { signal: AbortSignal | undefined; cancelTimeout: () => void } {
+): { signal: AbortSignal | undefined; cleanup: () => void } {
   if (!timeoutMs) {
-    return { signal: externalSignal, cancelTimeout: () => {} };
+    return { signal: externalSignal, cleanup: () => {} };
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const abort = () => controller.abort();
+  const timer = setTimeout(abort, timeoutMs);
 
-  externalSignal?.addEventListener("abort", () => controller.abort());
+  if (externalSignal?.aborted) abort();
+  else externalSignal?.addEventListener("abort", abort);
 
   return {
     signal: controller.signal,
-    cancelTimeout: () => clearTimeout(timer),
+    cleanup: () => {
+      clearTimeout(timer);
+      externalSignal?.removeEventListener("abort", abort);
+    },
   };
 }
 
