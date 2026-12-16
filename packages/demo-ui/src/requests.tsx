@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useEffectEvent, useId, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
-import { HttpError, runRequest, type ApiResponse, type RequestConfig, type RequestState } from "banking-api-client";
+import { runRequest, type ApiResponse, type RequestConfig, type RequestState } from "banking-api-client";
 import { DEMO_FRAME_PREFIX, DEMO_READY, demoMethods as methods, demoScenarios as scenarios, isDemoMessage, type DemoMethod as Method, type DemoScenario as Scenario, type DemoSelection as Selection } from "mock-api/scenarios";
 import "./scenarios.css";
 
@@ -115,9 +115,11 @@ export function useApiRequest<T>(
 }
 
 export function requestErrorMessage(error: unknown, fallback: string): string {
-  if (!(error instanceof HttpError)) return fallback;
+  // Los consumidores pueden usar otra copia de la librería y, por tanto, otro constructor.
+  if (!(error instanceof Error) || error.name !== "HttpError" ||
+      !("statusCode" in error) || typeof error.statusCode !== "number") return fallback;
   if (error.statusCode === 0) {
-    const cause = error.cause;
+    const cause = "cause" in error ? error.cause : undefined;
     if (typeof cause === "object" && cause !== null && "name" in cause && (cause.name === "AbortError" || cause.name === "TimeoutError")) {
       return `${fallback} Se agotó el tiempo de espera.`;
     }

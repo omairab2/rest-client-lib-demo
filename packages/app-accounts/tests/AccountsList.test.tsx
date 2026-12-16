@@ -33,7 +33,7 @@ describe("AccountsList", () => {
     expect(screen.queryByTestId("skeleton-loader")).not.toBeInTheDocument();
   });
 
-  it("muestra un mensaje de error cuando la petición falla", async () => {
+  it("muestra el código HTTP del error de la librería instalada", async () => {
     vi.spyOn(accountsApi, "getAccounts").mockRejectedValue(
       new HttpError("Request failed with status 500", 500)
     );
@@ -45,7 +45,7 @@ describe("AccountsList", () => {
     );
 
     await waitFor(() =>
-      expect(screen.getByText(/no se pudieron cargar las cuentas/i)).toBeInTheDocument()
+      expect(screen.getByRole("alert")).toHaveTextContent(/no se pudieron cargar las cuentas \(código 500\)/i)
     );
   });
 

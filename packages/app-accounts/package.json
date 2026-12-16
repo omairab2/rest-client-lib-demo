@@ -11,9 +11,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "mock-api": "workspace:*",
+    "banking-api-client": "https://github.com/omairab2/rest-client-lib-demo/releases/download/v1.0.1/banking-api-client-1.0.1.tgz",
     "demo-ui": "workspace:*",
-    "banking-api-client": "workspace:*",
+    "mock-api": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.1.1"
