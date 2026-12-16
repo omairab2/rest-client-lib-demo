@@ -1,8 +1,8 @@
-# http-core
+# banking-api-client
 
 Cliente HTTP configurable y agnóstico de framework: operaciones REST tipadas (`GET`/`POST`/`PUT`/`DELETE`), manejo centralizado de errores y un patrón reutilizable para estados de carga.
 
-No conoce ningún dominio de negocio (cuentas, movimientos, usuarios, etc.) — eso lo define cada consumidor al instanciarlo.
+El nombre refleja la demo bancaria, pero su implementación no conoce ningún dominio de negocio (cuentas, movimientos, usuarios, etc.): eso lo define cada consumidor al instanciarlo. Los endpoints y datos bancarios simulados pertenecen al paquete separado `mock-api`.
 
 ## Instalación
 
@@ -11,17 +11,17 @@ Dentro de este monorepo, cualquier paquete en `packages/` puede declararla como 
 ```json
 {
   "dependencies": {
-    "http-core": "workspace:*"
+    "banking-api-client": "workspace:*"
   }
 }
 ```
 
-Fuera del monorepo, se instalaría igual que cualquier paquete npm publicado (`npm install http-core`) una vez generado el `.tgz` (ver `pnpm pack`) o publicado a un registry.
+Fuera del monorepo, genera el `.tgz` con `pnpm pack` desde este paquete e instálalo con `npm install <ruta-al-paquete.tgz>`. `npm install banking-api-client` solo correspondería después de publicarlo en un registry; este repositorio no implica que ese nombre esté publicado ni disponible en npm.
 
 ## Uso básico
 
 ```ts
-import { HttpClient } from "http-core";
+import { HttpClient } from "banking-api-client";
 
 const client = new HttpClient({
   baseURL: "https://jsonplaceholder.typicode.com",
@@ -47,7 +47,7 @@ await client.post<Account>("/users", { name: "Nueva cuenta" });
 Cualquier falla (red, timeout, o respuesta HTTP no exitosa) se normaliza en una única clase `HttpError`:
 
 ```ts
-import { HttpClient, HttpError } from "http-core";
+import { HttpClient, HttpError } from "banking-api-client";
 
 try {
   await client.get("/users/999999");
@@ -64,7 +64,7 @@ try {
 `runRequest` estandariza el patrón `{ data, loading, error }`:
 
 ```ts
-import { runRequest } from "http-core";
+import { runRequest } from "banking-api-client";
 
 await runRequest(
   () => client.get<Account[]>("/users"),
@@ -74,7 +74,7 @@ await runRequest(
 );
 ```
 
-Cada consumidor puede envolver esto en un hook/signal propio de su framework (ver `src/hooks/useApiRequest.ts` en `app-accounts`/`app-movements` como ejemplo con React) — la lógica vive una sola vez, acá.
+Cada consumidor puede envolver esto en un hook/signal propio de su framework. Las apps de ejemplo comparten el adaptador React [`useApiRequest`](../demo-ui/src/requests.tsx), que gestiona el ciclo de vida de las consultas y permite reintentar sin introducir React en esta librería.
 
 ## Configuración de headers (incluye autenticación)
 

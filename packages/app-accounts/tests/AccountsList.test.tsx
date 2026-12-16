@@ -1,7 +1,7 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
-import { HttpError } from "http-core";
+import { HttpError } from "banking-api-client";
 import { AccountsList } from "../src/pages/AccountsList";
 import * as accountsApi from "../src/api/accountsApi";
 
@@ -12,10 +12,9 @@ describe("AccountsList", () => {
         {
           id: 1,
           name: "Juan Pérez",
-          email: "juan@test.com",
-          phone: "123",
-          company: { name: "ACME" },
-          address: { city: "Lima", street: "Av. Siempre Viva" },
+          number: "**** 4100",
+          currency: "PEN",
+          balance: 2500,
         },
       ],
       status: 200,
@@ -48,5 +47,42 @@ describe("AccountsList", () => {
     await waitFor(() =>
       expect(screen.getByText(/no se pudieron cargar las cuentas/i)).toBeInTheDocument()
     );
+  });
+
+  it("muestra las tres cuentas y el contador, sin paginación", async () => {
+    vi.spyOn(accountsApi, "getAccounts").mockResolvedValue({
+      data: Array.from({ length: 3 }, (_, index) => ({
+        id: index + 1, name: `Cuenta ${index + 1}`, number: `**** ${index}`,
+        currency: "PEN", balance: 2500,
+      })),
+      status: 200,
+      headers: {},
+    });
+
+    render(<MemoryRouter><AccountsList /></MemoryRouter>);
+    expect(await screen.findByText("Cuenta 1")).toBeInTheDocument();
+    expect(screen.getByText("Cuenta 3")).toBeInTheDocument();
+    expect(screen.queryByText(/cuentas$/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Paginación" })).not.toBeInTheDocument();
+  });
+
+  it("aborta al desmontar e ignora la respuesta tardía al volver a montar", async () => {
+    const response = { data: [{ id: 1, name: "Cuenta recuperada", number: "**** 4100", currency: "PEN", balance: 1500 }], status: 200, headers: {} };
+    let resolveRequest!: (value: typeof response) => void;
+    const query = vi.spyOn(accountsApi, "getAccounts")
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveRequest = resolve; }))
+      .mockResolvedValue(response);
+    const { unmount } = render(<MemoryRouter><AccountsList /></MemoryRouter>);
+    const signal = query.mock.calls[0][0]?.signal;
+    expect(screen.queryByRole("button", { name: "Cancelar consulta" })).not.toBeInTheDocument();
+    unmount();
+    expect(signal?.aborted).toBe(true);
+    render(<MemoryRouter><AccountsList /></MemoryRouter>);
+    expect(await screen.findByText("Cuenta recuperada")).toBeInTheDocument();
+    const staleResponse = { ...response, data: [{ ...response.data[0], name: "Cuenta desactualizada" }] };
+    await act(async () => { resolveRequest(staleResponse); });
+    expect(screen.queryByText("Cuenta desactualizada")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByText("Cuenta recuperada")).toBeInTheDocument();
   });
 });

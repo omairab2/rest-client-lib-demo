@@ -1,46 +1,42 @@
 import { Link } from "react-router-dom";
-import { HttpError } from "http-core";
+import { RequestFeedback, ResultList, SkeletonList, useApiRequest } from "demo-ui";
 import { getAccounts } from "../api/accountsApi";
-import { useApiRequest } from "../hooks/useApiRequest";
-import { ErrorBanner } from "../components/ErrorBanner";
-import { SkeletonList } from "../components/SkeletonList";
 
 export function AccountsList() {
-  const { data, loading, error } = useApiRequest(getAccounts, []);
+  const request = useApiRequest(getAccounts, []);
+  const { data, loading, error } = request;
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="mb-6 text-2xl font-semibold text-slate-900">Cuentas</h1>
+    <div className="bank-page mx-auto max-w-2xl">
+      <div className="bank-page-heading">
+        <div><h1>Cuentas</h1><p className="bank-description">Tus productos y saldos, en un solo lugar.</p></div>
+      </div>
 
-      {loading && <SkeletonList rows={5} />}
+      {loading && <SkeletonList rows={3} />}
 
-      {!loading && error != null && (
-        <ErrorBanner
-          message={
-            error instanceof HttpError
-              ? `No se pudieron cargar las cuentas (código ${error.statusCode}).`
-              : "Ocurrió un error inesperado al cargar las cuentas."
-          }
-        />
-      )}
+      <RequestFeedback {...request} errorMessage="No se pudieron cargar las cuentas." />
 
-      {!loading && !error && (
-        <ul className="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-          {data?.map((account) => (
+      {!loading && !error && data && (
+        <ResultList
+          items={data}
+          renderItem={(account) => (
             <li key={account.id}>
               <Link
                 to={`/accounts/${account.id}`}
-                className="flex items-center justify-between px-4 py-3 hover:bg-brand-50"
+                className="bank-account-row"
               >
                 <div>
-                  <p className="font-medium text-slate-900">{account.name}</p>
-                  <p className="text-sm text-slate-500">{account.email}</p>
+                  <p className="bank-account-name">{account.name}</p>
+                  <p className="bank-account-number">{account.number}</p>
                 </div>
-                <span className="text-brand-600">Ver detalle →</span>
+                <div className="bank-account-balance">
+                  <strong>{new Intl.NumberFormat("es-PE", { style: "currency", currency: account.currency }).format(account.balance)}</strong>
+                  <span>Ver detalle →</span>
+                </div>
               </Link>
             </li>
-          ))}
-        </ul>
+          )}
+        />
       )}
     </div>
   );

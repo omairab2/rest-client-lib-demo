@@ -1,6 +1,6 @@
 # Changelog
 
-Todas las versiones de `http-core` se documentan aquí siguiendo [Semantic Versioning](https://semver.org/lang/es/).
+Todas las versiones de `banking-api-client` se documentan aquí siguiendo [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [1.0.0] - Versión inicial
 

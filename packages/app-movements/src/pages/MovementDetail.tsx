@@ -1,35 +1,25 @@
 import { Link, useParams } from "react-router-dom";
-import { HttpError } from "http-core";
+import { HttpError } from "banking-api-client";
+import { RequestFeedback, useApiRequest } from "demo-ui";
 import { getMovementDetail } from "../api/movementsApi";
-import { useApiRequest } from "../hooks/useApiRequest";
-import { ErrorBanner } from "../components/ErrorBanner";
 
 export function MovementDetail() {
   const { id } = useParams<{ id: string }>();
-  const { data, loading, error } = useApiRequest(() => getMovementDetail(id!), [id]);
+  const request = useApiRequest((config) => getMovementDetail(id!, config), [id]);
+  const { data, loading, error } = request;
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
-      <Link to="/" className="mb-6 inline-block text-sm text-brand-600 hover:underline">
+    <div className="bank-page mx-auto max-w-2xl">
+      <Link to="/" className="bank-back-link inline-block hover:underline">
         ← Volver a movimientos
       </Link>
-
       {loading && <div className="h-40 animate-pulse rounded-lg bg-slate-200" />}
-
-      {!loading && error != null && (
-        <ErrorBanner
-          message={
-            error instanceof HttpError && error.statusCode === 404
-              ? "Este movimiento no existe."
-              : "No se pudo cargar el detalle del movimiento."
-          }
-        />
-      )}
-
+      <RequestFeedback {...request} errorMessage={error instanceof HttpError && error.statusCode === 404
+          ? "Este movimiento no existe." : "No se pudo cargar el detalle del movimiento."} />
       {!loading && !error && data && (
-        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-          <h1 className="text-xl font-semibold capitalize text-slate-900">{data.title}</h1>
-          <p className="mt-3 text-sm text-slate-600">{data.body}</p>
+        <div className="bank-card space-y-3 p-6">
+          <h1 className="text-xl font-semibold text-slate-900">{data.title}</h1>
+          <p className="text-sm text-slate-600">{data.body}</p>
         </div>
       )}
     </div>

@@ -1,36 +1,33 @@
-import { HttpClient } from "http-core";
+import { HttpClient, type RequestConfig } from "banking-api-client";
+import type { Movement, MovementType, NewMovement } from "mock-api";
 
-/**
- * Instancia única del cliente HTTP para esta app. Misma librería que usa
- * "Cuentas", pero configurada de forma independiente — cada consumidor
- * decide su propio baseURL/headers sin tocar el código de la librería.
- */
+export type { Movement, MovementType, NewMovement } from "mock-api";
+
 export const httpClient = new HttpClient({
-  baseURL: "https://jsonplaceholder.typicode.com",
+  baseURL: `${window.location.origin}/api`,
   timeoutMs: 8000,
 });
 
-/**
- * Representa un movimiento. Mapeamos el recurso público `/posts` de
- * JSONPlaceholder como si fuera el historial de movimientos de una cuenta.
- */
-export interface Movement {
-  id: number;
-  title: string;
-  body: string;
-  userId: number;
+export function getMovementTypes(config?: RequestConfig) {
+  return httpClient.get<MovementType[]>("/movement-types", config);
 }
 
-export type NewMovement = Omit<Movement, "id">;
-
-export function getMovements() {
-  return httpClient.get<Movement[]>("/posts");
+export function getMovements(config?: RequestConfig) {
+  return httpClient.get<Movement[]>("/movements", config);
 }
 
-export function getMovementDetail(id: string) {
-  return httpClient.get<Movement>(`/posts/${id}`);
+export function getMovementDetail(id: string, config?: RequestConfig) {
+  return httpClient.get<Movement>(`/movements/${id}`, config);
 }
 
-export function registerMovement(movement: NewMovement) {
-  return httpClient.post<Movement>("/posts", movement);
+export function registerMovement(movement: NewMovement, config?: RequestConfig) {
+  return httpClient.post<Movement>("/movements", movement, config);
+}
+
+export function updateMovement(movement: Movement, config?: RequestConfig) {
+  return httpClient.put<Movement>(`/movements/${movement.id}`, movement, config);
+}
+
+export function deleteMovement(id: number, config?: RequestConfig) {
+  return httpClient.delete<void>(`/movements/${id}`, config);
 }

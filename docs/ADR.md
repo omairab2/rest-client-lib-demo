@@ -4,11 +4,11 @@ Documento breve con las decisiones de diseño más relevantes de este proyecto y
 
 ## 1. Librería "headless" (agnóstica de framework)
 
-**Decisión:** `http-core` no tiene ninguna dependencia de UI (React, Angular, etc.). Expone una clase `HttpClient` con métodos `get/post/put/delete`, tipados genéricamente, más un helper `runRequest` que estandariza el patrón `{ data, loading, error }` sin acoplarlo a ningún framework.
+**Decisión:** `banking-api-client` no tiene ninguna dependencia de UI (React, Angular, etc.). Expone una clase `HttpClient` con métodos `get/post/put/delete`, tipados genéricamente, más un helper `runRequest` que estandariza el patrón `{ data, loading, error }` sin acoplarlo a ningún framework.
 
 **Por qué:** El enunciado pide una librería "independiente de frameworks específicos". Si la librería conociera React (hooks, contexto, etc.), un equipo con Angular o Vue no podría reutilizarla sin reescribirla.
 
-**Qué se descartó:** Adaptadores dedicados por framework (ej. `http-core-react`, `http-core-angular`). Para dos consumidores en el mismo framework no aporta valor adicional y sí complejidad de mantenimiento — un hook simple (`useApiRequest`) definido en cada app es suficiente y sigue demostrando que el core es reutilizable sin esa capa extra.
+**Qué se descartó:** Paquetes de adaptadores dedicados por framework (ej. `banking-api-client-react`, `banking-api-client-angular`). Las apps React comparten un hook simple (`useApiRequest`) en `demo-ui`, que conecta `runRequest` al ciclo de vida de React, aborta peticiones al desmontar y permite reintentar consultas. La librería HTTP sigue siendo agnóstica de framework.
 
 ## 2. Transporte intercambiable (`HttpTransport`)
 
@@ -39,3 +39,19 @@ Documento breve con las decisiones de diseño más relevantes de este proyecto y
 - **MAJOR:** cualquier cambio que rompa la firma de métodos públicos o el comportamiento esperado.
 
 **Por qué:** Es la estrategia estándar de la industria para librerías npm, fácil de explicar y de verificar, sin requerir herramientas de automatización que no aportan valor para el alcance de este proyecto.
+
+## 6. API bancaria simulada en un paquete separado
+
+`mock-api` contiene contratos, datos ficticios y handlers MSW. Cada aplicación inicia su worker antes de renderizar; `banking-api-client` sigue usando fetch sin conocer los mocks. El mismo conjunto de handlers se usa en las pruebas de integración con MSW en Node.
+
+Esto evita adaptar publicaciones y usuarios de una API pública como transacciones y cuentas. POST, PUT y DELETE actualizan el estado en memoria durante la navegación; recargar restaura los datos iniciales. Cada app tiene su propia instancia, sin sincronización entre ellas. Los mocks se distribuyen en las apps de esta demo, pero no en el paquete HTTP.
+
+## 7. Escenarios de demo y estados de interfaz
+
+El panel compartido configura escenarios por operación mediante headers que interpreta MSW: demora, error 500, vacío y 404. El timeout usa la configuración real del cliente, no resultados artificiales en los componentes.
+
+Las consultas distinguen carga, éxito, vacío y error, permiten reintentar y abortan internamente al desmontar o cambiar de escenario, sin ofrecer cancelación manual. Las mutaciones deshabilitan controles mientras están pendientes y conservan los datos editados ante un fallo. No se reintentan escrituras automáticamente.
+
+Restablecer el escenario no reinicia el estado del mock. Los handlers comprueban la cancelación tras la demora antes de modificar los datos; esa garantía es exclusiva de la simulación y no implica rollback de operaciones en servidores reales.
+
+El portal ofrece un control general y comunica la selección a los iframes con `postMessage`, usando orígenes explícitos y validación del emisor y del payload. El nombre del iframe identifica la integración y el origen del portal, y se conserva al navegar o recargar una ruta interna. Los consumidores ocultan el control local solo después de recibir una selección válida del portal; abiertos de forma independiente, mantienen su panel. Las opciones y el contrato de estos mensajes viven en `mock-api/scenarios`, nunca en la librería HTTP.

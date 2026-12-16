@@ -1,0 +1,15 @@
+{
+  "name": "mock-api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/contracts.ts",
+    "./browser": "./src/browser.ts",
+    "./handlers": "./src/handlers.ts",
+    "./scenarios": "./src/scenarios.ts"
+  },
+  "dependencies": {
+    "msw": "^2.7.0"
+  }
+}

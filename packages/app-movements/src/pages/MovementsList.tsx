@@ -1,53 +1,60 @@
 import { Link } from "react-router-dom";
-import { HttpError } from "http-core";
-import { getMovements } from "../api/movementsApi";
-import { useApiRequest } from "../hooks/useApiRequest";
-import { ErrorBanner } from "../components/ErrorBanner";
-import { SkeletonList } from "../components/SkeletonList";
+import { useEffect, useState } from "react";
+import { RequestFeedback, ResultList, SkeletonList, useApiRequest } from "demo-ui";
+import { getMovements, type Movement } from "../api/movementsApi";
+import { MovementRow } from "../components/MovementRow";
 
 export function MovementsList() {
-  const { data, loading, error } = useApiRequest(getMovements, []);
+  const request = useApiRequest(getMovements, []);
+  const { data, loading, error } = request;
+  const [updates, setUpdates] = useState<Record<number, Movement>>({});
+  const [removed, setRemoved] = useState<number[]>([]);
+  const [message, setMessage] = useState("");
+  useEffect(() => {
+    if (loading) setMessage("");
+  }, [loading]);
+  useEffect(() => {
+    if (!message) return;
+    const timeout = window.setTimeout(() => setMessage(""), 2000);
+    return () => window.clearTimeout(timeout);
+  }, [message]);
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-slate-900">Movimientos</h1>
+    <div className="bank-page mx-auto max-w-2xl">
+      <div className="bank-page-heading">
+        <div><h1>Movimientos</h1><p className="bank-description">Consulta y gestiona tus operaciones.</p></div>
         <Link
           to="/new"
-          className="rounded-md bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700"
+          className="bank-primary"
         >
           + Registrar movimiento
         </Link>
       </div>
+      <p className="mb-4 text-sm text-slate-500">
+        Datos de ejemplo. Los cambios se reinician al recargar.
+      </p>
+      {message && <p role="status" className="bank-success mb-4">{message}</p>}
 
-      {loading && <SkeletonList rows={5} />}
+      {loading && <SkeletonList rows={3} />}
 
-      {!loading && error != null && (
-        <ErrorBanner
-          message={
-            error instanceof HttpError
-              ? `No se pudieron cargar los movimientos (código ${error.statusCode}).`
-              : "Ocurrió un error inesperado al cargar los movimientos."
-          }
-        />
-      )}
+      <RequestFeedback {...request} errorMessage="No se pudieron cargar los movimientos." />
 
-      {!loading && !error && (
-        <ul className="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-          {data?.slice(0, 20).map((movement) => (
+      {!loading && !error && data && (
+        <ResultList
+          items={data.filter((movement) => !removed.includes(movement.id)).map((movement) => updates[movement.id] ?? movement)}
+          renderItem={(movement) => (
             <li key={movement.id}>
-              <Link
-                to={`/movements/${movement.id}`}
-                className="flex items-center justify-between px-4 py-3 hover:bg-brand-50"
-              >
-                <p className="truncate pr-4 font-medium capitalize text-slate-900">
-                  {movement.title}
-                </p>
-                <span className="shrink-0 text-brand-600">Ver detalle →</span>
-              </Link>
+              <MovementRow movement={movement}
+                onUpdate={(updated) => setUpdates((previous) => ({ ...previous, [updated.id]: updated }))}
+                onDeleteStart={() => setMessage("")}
+                onDelete={(id) => {
+                  setRemoved((previous) => [...previous, id]);
+                  setMessage("Movimiento eliminado.");
+                }}
+              />
             </li>
-          ))}
-        </ul>
+          )}
+        />
       )}
     </div>
   );

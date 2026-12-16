@@ -4,17 +4,19 @@
   "version": "0.0.0",
   "description": "Librería TypeScript para consumo estandarizado de servicios REST, con dos consumidores de ejemplo (Cuentas y Movimientos).",
   "scripts": {
-    "build": "pnpm --filter ./packages/http-core build",
-    "test": "pnpm --filter ./packages/http-core test",
-    "test:ci": "pnpm --filter ./packages/http-core test:ci",
+    "build": "pnpm --filter ./packages/banking-api-client build",
+    "dev": "pnpm build && pnpm --parallel --filter app-portal --filter app-accounts --filter app-movements dev",
+    "test": "pnpm --filter ./packages/banking-api-client test",
+    "test:ci": "pnpm --filter ./packages/banking-api-client test:ci",
     "lint": "pnpm -r lint",
     "dev:accounts": "pnpm --filter ./packages/app-accounts dev",
     "dev:movements": "pnpm --filter ./packages/app-movements dev",
     "build:accounts": "pnpm --filter ./packages/app-accounts build",
-    "build:movements": "pnpm --filter ./packages/app-movements build"
+    "build:movements": "pnpm --filter ./packages/app-movements build",
+    "build:portal": "pnpm --filter ./packages/app-portal build"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=24"
   },
   "packageManager": "pnpm@11.3.0"
 }

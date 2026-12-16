@@ -13,31 +13,29 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
-        with:
-          version: 11
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Typecheck http-core
-        run: pnpm --filter http-core typecheck
+      - name: Typecheck banking-api-client
+        run: pnpm --filter banking-api-client typecheck
 
-      - name: Lint http-core
-        run: pnpm --filter http-core lint
+      - name: Lint banking-api-client
+        run: pnpm --filter banking-api-client lint
 
-      - name: Test http-core (unit + integración)
-        run: pnpm --filter http-core test:ci
+      - name: Test banking-api-client (unit + integración)
+        run: pnpm --filter banking-api-client test:ci
 
-      - name: Build http-core (paquete distribuible)
-        run: pnpm --filter http-core build
+      - name: Build banking-api-client (paquete distribuible)
+        run: pnpm --filter banking-api-client build
 
-      - name: Pack http-core
-        run: cd packages/http-core && pnpm pack
+      - name: Pack banking-api-client
+        run: cd packages/banking-api-client && pnpm pack
 
       - name: Typecheck & test app-accounts
         run: |
@@ -55,8 +53,11 @@ jobs:
       - name: Build app-movements
         run: pnpm --filter app-movements build
 
-      - name: Upload http-core package artifact
+      - name: Build app-portal
+        run: pnpm --filter app-portal build
+
+      - name: Upload banking-api-client package artifact
         uses: actions/upload-artifact@v4
         with:
-          name: http-core-package
-          path: packages/http-core/*.tgz
+          name: banking-api-client-package
+          path: packages/banking-api-client/*.tgz

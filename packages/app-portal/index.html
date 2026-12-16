@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>REST Client — Demo de integración</title>
+  </head>
+  <body>
+    <header class="portal-hero">
+      <div class="hero-inner">
+        <div class="portal-brand"><span class="brand-mark" aria-hidden="true">R.</span><span>REST Client<span class="brand-divider"> / </span><span class="brand-demo">Platform Demo</span></span></div>
+        <div class="hero-content">
+        <div>
+        <p class="eyebrow">CONSUMO REST ESTANDARIZADO</p>
+        <h1>Una librería. Dos consumidores.</h1>
+        <p class="hero-description">Peticiones tipadas, configuración, errores y estados de carga compartidos.<br />Cuentas y Movimientos demuestran cómo integrar la misma librería.</p>
+        </div>
+        <div class="hero-note"><span class="demo-dot" aria-hidden="true"></span> Entorno de demostración<span>Datos ficticios · Sin operaciones reales</span></div>
+        </div>
+        <div class="hero-tags" aria-label="Operaciones de la librería"><span>GET · Consultar</span><span>POST · Registrar</span><span>PUT · Editar</span><span>DELETE · Eliminar</span></div>
+      </div>
+    </header>
+    <section class="portal-scenarios" aria-label="Escenarios de demo">
+      <details>
+        <summary>Escenarios de demo <span id="scenario-badge">Normal</span><small>Control compartido de los consumidores</small></summary>
+        <div class="scenario-controls">
+          <div><label for="scenario">Escenario</label><select id="scenario"></select></div>
+          <div><label for="method">Aplicar a</label><select id="method"></select></div>
+          <button id="reset-scenario" type="button">Restablecer escenario</button>
+        </div>
+        <p id="scenario-description"></p>
+        <p>Las consultas se aplican a ambas apps. Registrar, editar y eliminar solo afectan a Movimientos. Pulsa Restablecer escenario para recuperar el servicio.</p>
+      </details>
+    </section>
+    <main>
+      <section aria-labelledby="accounts-title">
+        <div class="panel-heading">
+          <span class="panel-number" aria-hidden="true">01</span>
+          <div>
+            <h2 id="accounts-title">Cuentas</h2>
+            <p>Consulta tus productos y saldos</p>
+          </div>
+          <span class="panel-label">Consumidor A</span>
+        </div>
+        <div class="panel-content" id="accounts"></div>
+      </section>
+      <section aria-labelledby="movements-title">
+        <div class="panel-heading">
+          <span class="panel-number" aria-hidden="true">02</span>
+          <div>
+            <h2 id="movements-title">Movimientos</h2>
+            <p>Consulta, registra, edita y elimina</p>
+          </div>
+          <span class="panel-label">Consumidor B</span>
+        </div>
+        <div class="panel-content" id="movements"></div>
+      </section>
+    </main>
+    <footer>Librería HTTP independiente de React. API simulada con MSW. <span>Demo técnica no oficial · Datos ficticios</span></footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

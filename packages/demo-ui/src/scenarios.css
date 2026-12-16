@@ -1,0 +1,12 @@
+.demo-scenarios { max-width: 42rem; margin: 1rem auto 0; padding: 0 1rem; color: #334155; font-size: .875rem; }
+.demo-scenarios details { border: 1px solid #cbd5e1; border-radius: .75rem; background: #fff; padding: 1rem; }
+.demo-scenarios summary { cursor: pointer; font-weight: 600; }
+.demo-scenarios summary span { display: inline-block; margin-left: .5rem; border-radius: 1rem; background: #eff6ff; padding: .15rem .6rem; color: #1d4ed8; font-size: .75rem; }
+.demo-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin: 1rem 0; }
+.demo-controls label { display: grid; flex: 1 1 10rem; gap: .375rem; font-weight: 500; }
+.demo-controls select, .demo-controls button, .request-feedback button { border: 1px solid #cbd5e1; border-radius: .375rem; padding: .5rem .75rem; background: white; color: #334155; }
+.demo-controls select:disabled { opacity: .6; }
+.demo-controls button, .request-feedback button { cursor: pointer; font-weight: 500; }
+.demo-scenarios p { margin-top: .5rem; line-height: 1.5; }
+.request-feedback { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; padding: .75rem; border: 1px solid #cbd5e1; border-radius: .5rem; background: #f8fafc; color: #475569; font-size: .875rem; }
+.request-error { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
