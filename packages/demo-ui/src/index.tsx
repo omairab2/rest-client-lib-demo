@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import "./pagination.css";
+import "./results.css";
 
 export { DemoScenarioProvider, DemoScenarioPanel, RequestFeedback, ErrorBanner, requestErrorMessage, useDemoRequestConfig, useApiRequest } from "./requests";
 export { AppShell } from "./AppShell";

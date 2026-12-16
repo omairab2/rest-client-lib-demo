@@ -11,9 +11,6 @@ export function MovementsList() {
   const [removed, setRemoved] = useState<number[]>([]);
   const [message, setMessage] = useState("");
   useEffect(() => {
-    if (loading) setMessage("");
-  }, [loading]);
-  useEffect(() => {
     if (!message) return;
     const timeout = window.setTimeout(() => setMessage(""), 2000);
     return () => window.clearTimeout(timeout);
@@ -33,7 +30,7 @@ export function MovementsList() {
       <p className="mb-4 text-sm text-slate-500">
         Datos de ejemplo. Los cambios se reinician al recargar.
       </p>
-      {message && <p role="status" className="bank-success mb-4">{message}</p>}
+      {message && !loading && <p role="status" className="bank-success mb-4">{message}</p>}
 
       {loading && <SkeletonList rows={3} />}
 
