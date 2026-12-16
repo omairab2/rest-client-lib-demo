@@ -4,3 +4,7 @@ packages:
 allowBuilds:
   esbuild: true
   msw: false
+
+# Cuentas instala la librería desde un .tgz de GitHub Releases; no existe en el registro de npm.
+minimumReleaseAgeExclude:
+  - banking-api-client
