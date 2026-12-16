@@ -23,9 +23,9 @@ Cliente HTTP reutilizable para aplicaciones web en TypeScript. `banking-api-clie
 Descarga el `.tgz` de la [release pública](https://github.com/omairab2/rest-client-lib-demo/releases/latest) e instálalo con el gestor de paquetes que ya use tu proyecto:
 
 ```bash
-npm install ./banking-api-client-1.0.1.tgz
-# o: pnpm add ./banking-api-client-1.0.1.tgz
-# o: yarn add ./banking-api-client-1.0.1.tgz
+npm install ./banking-api-client-1.1.0.tgz
+# o: pnpm add ./banking-api-client-1.1.0.tgz
+# o: yarn add ./banking-api-client-1.1.0.tgz
 ```
 
 ```ts
@@ -43,8 +43,17 @@ Ver [docs/ADR.md](./docs/ADR.md) para el detalle y la justificación de cada dec
 
 - **Librería headless:** `banking-api-client` no depende de ningún framework de UI — cualquier equipo (React, Angular, Vue) puede adoptarla.
 - **Transporte intercambiable:** `HttpTransport` permite testear sin red real y cambiar la implementación sin afectar la API pública.
-- **Errores normalizados:** el transporte por defecto presenta errores de red, timeout y respuestas HTTP no exitosas como `HttpError`.
+- **Errores normalizados:** el transporte por defecto presenta errores de red, timeout, cancelación y respuestas HTTP no exitosas como `HttpError`, con un `kind` que identifica cada caso.
 - **Headers configurables:** incluye el caso de `Authorization`, dejando la gestión de sesión/tokens fuera del alcance del cliente HTTP (ver ADR #4).
+
+## Tecnologías de la librería
+
+- **TypeScript 5.9.3** define el cliente y sus contratos tipados.
+- **ES2020** es el objetivo de compilación; `tsup 8.5.1` genera los paquetes **ESM** y **CommonJS** con declaraciones de tipos.
+- **Vitest 5.1.2** ejecuta las pruebas y **ESLint 9.39.5** revisa el código. Estas herramientas son de desarrollo, no dependencias en tiempo de ejecución.
+- En ejecución, la librería no tiene dependencias de terceros: usa `fetch` y `AbortController` del entorno o permite inyectar un transporte propio.
+
+Las versiones de TypeScript, tsup, Vitest y ESLint son las resueltas en el lockfile del repositorio. Para desarrollar el monorepo se utiliza **Node.js 24** y **pnpm 11.3.0**; esto no obliga a los proyectos consumidores a utilizar esas herramientas. El `.tgz` se verificó localmente con consumidores TypeScript ESM y CommonJS en Node.js 22 y 24.
 
 ## Versionamiento y evolución
 
@@ -60,7 +69,7 @@ pnpm test    # pruebas unitarias e integración de la librería
 pnpm build   # genera ESM, CommonJS y declaraciones de TypeScript
 ```
 
-Las pruebas de integración de la librería consultan JSONPlaceholder. Los consumidores de ejemplo se prueban por separado con MSW, sin depender de una API externa.
+Las pruebas de integración de la librería levantan un servidor HTTP local, sin depender de APIs externas. Los consumidores de ejemplo se prueban por separado con MSW.
 
 [GitHub Actions](./.github/workflows/ci.yml) comprueba tipos, lint y pruebas de la librería, valida los ejemplos y genera el paquete distribuible con `pnpm pack`. El `.tgz` queda disponible como artefacto descargable.
 
@@ -69,6 +78,7 @@ Las pruebas de integración de la librería consultan JSONPlaceholder. Los consu
 **[Probar la demo publicada](https://omairab2.github.io/rest-client-lib-demo/)**. No requiere instalación ni un backend.
 
 - **Cuentas** muestra consultas, detalle, carga y errores. **Movimientos** añade registro, edición y eliminación simulados.
+- Cuentas instala su cliente HTTP desde el `.tgz` de la [release v1.0.1](https://github.com/omairab2/rest-client-lib-demo/releases/tag/v1.0.1). Movimientos y el adaptador compartido de estados usan la dependencia del workspace.
 - En **Escenarios de demo**, elige **Servicio no disponible · 503** para ver cómo se presenta un error en los consumidores. Usa **Restablecer escenario** para volver al modo normal sin borrar los datos.
 - El portal, la interfaz React y la API simulada con MSW se incluyen **solo como ejemplos de integración**. No forman parte del paquete instalable. Los cambios sobre los datos ficticios se mantienen en memoria y se pierden al recargar.
 

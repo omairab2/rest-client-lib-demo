@@ -3,10 +3,6 @@ import { HttpClient } from "../src/HttpClient";
 import { HttpError } from "../src/HttpError";
 import type { ApiResponse, HttpTransport } from "../src/types";
 
-/**
- * Transporte de prueba que no hace llamadas de red reales.
- * Permite verificar el comportamiento del HttpClient de forma aislada y determinística.
- */
 function createMockTransport(
   implementation: HttpTransport["request"]
 ): HttpTransport {
@@ -108,7 +104,7 @@ describe("HttpClient", () => {
 
   it("propaga HttpError cuando el transporte lanza un error normalizado", async () => {
     const transport = createMockTransport(async () => {
-      throw new HttpError("Request failed with status 404", 404, { message: "Not found" });
+      throw new HttpError("La petición falló con estado 404", 404, { message: "Not found" });
     });
     const client = new HttpClient({ baseURL: "https://api.test" }, transport);
 

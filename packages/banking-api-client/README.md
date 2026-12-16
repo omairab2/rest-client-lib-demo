@@ -11,9 +11,9 @@ El nombre refleja la demo bancaria, pero su implementación no conoce ningún do
 Descarga el `.tgz` de la [release pública](https://github.com/omairab2/rest-client-lib-demo/releases/latest). No necesitas cuenta ni token. Guarda el archivo en la raíz de tu proyecto y usa el gestor de paquetes que ya tengas:
 
 ```bash
-npm install ./banking-api-client-1.0.1.tgz
-# o: pnpm add ./banking-api-client-1.0.1.tgz
-# o: yarn add ./banking-api-client-1.0.1.tgz
+npm install ./banking-api-client-1.1.0.tgz
+# o: pnpm add ./banking-api-client-1.1.0.tgz
+# o: yarn add ./banking-api-client-1.1.0.tgz
 ```
 
 El paquete no se publica en npm: `npm install banking-api-client` no instala el artefacto de este repositorio.
@@ -57,6 +57,11 @@ await client.post<Account>("/users", { name: "Nueva cuenta" });
 
 El transporte por defecto serializa el body como JSON y añade `Content-Type: application/json` si no configuraste otro. Si no hay body, no añade ese encabezado; si lo configuras explícitamente, sí se envía.
 
+### Límites conocidos
+
+- **El body siempre se serializa con `JSON.stringify`**, aunque configures otro `Content-Type`. Para enviar `FormData` u otro formato, inyecta un `HttpTransport` propio.
+- **Una respuesta sin cuerpo, como `204`, devuelve `data: undefined`.** Decláralo en el tipo, por ejemplo `client.delete<void>(...)`.
+
 ## Compatibilidad
 
 La librería se compila a **ES2020**, sin dependencias en tiempo de ejecución, y se distribuye en ESM y CommonJS. Solo necesita `fetch` y `AbortController`:
@@ -64,11 +69,20 @@ La librería se compila a **ES2020**, sin dependencias en tiempo de ejecución, 
 - **Navegadores:** cualquier navegador moderno con esas APIs. No usa `AbortSignal.any` ni `AbortSignal.timeout`, que son más recientes.
 - **Node.js:** el transporte por defecto usa `fetch` global, disponible sin habilitar flags desde Node.js 18.
 
+CI instala el `.tgz` generado en un proyecto independiente, valida sus tipos en ESM y CommonJS y ejecuta ambos formatos contra un servidor HTTP local con Node.js 22 y 24. Las otras versiones de Node no forman parte de esa matriz.
+
 En un entorno sin `fetch`, inyecta un `HttpTransport` propio o un polyfill; el resto del cliente no cambia.
 
 ## Manejo de errores
 
-Cualquier falla (red, timeout, o respuesta HTTP no exitosa) se normaliza en una única clase `HttpError`:
+Cualquier falla (red, timeout, cancelación o respuesta HTTP no exitosa) se normaliza en una única clase `HttpError`. Su propiedad `kind` indica el origen:
+
+| `kind` | Cuándo ocurre | `statusCode` |
+|---|---|---|
+| `"http"` | El servidor respondió con un código no exitoso, como `404` o `503`. | El código HTTP |
+| `"timeout"` | Se superó `timeoutMs`. | `0` |
+| `"aborted"` | El consumidor canceló la petición con su `AbortSignal`. | `0` |
+| `"network"` | No se pudo conectar con el servidor. | `0` |
 
 ```ts
 import { HttpClient, HttpError } from "banking-api-client";
@@ -77,11 +91,14 @@ try {
   await client.get("/users/999999");
 } catch (error) {
   if (error instanceof HttpError) {
+    console.log(error.kind);       // "http"
     console.log(error.statusCode); // 404
     console.log(error.body);       // body de la respuesta, si existe
   }
 }
 ```
+
+Con un `HttpTransport` propio, `HttpClient` solo reclasifica como `"timeout"` los errores `"aborted"` causados por su tiempo límite. Los demás errores llegan tal como los lanza ese transporte.
 
 ## Estados de carga sin acoplarse a un framework
 
@@ -123,7 +140,7 @@ const mockTransport = {
 const client = new HttpClient({ baseURL: "https://api.test" }, mockTransport);
 ```
 
-Ver [`tests/HttpClient.test.ts`](./tests/HttpClient.test.ts) y [`tests/FetchHttpTransport.test.ts`](./tests/FetchHttpTransport.test.ts) para pruebas sin red real, y [`tests/integration.test.ts`](./tests/integration.test.ts) para pruebas de integración contra JSONPlaceholder.
+Ver [`tests/HttpClient.test.ts`](./tests/HttpClient.test.ts) y [`tests/FetchHttpTransport.test.ts`](./tests/FetchHttpTransport.test.ts) para pruebas unitarias. [`tests/integration.test.ts`](./tests/integration.test.ts) levanta un servidor HTTP local y prueba el transporte `fetch` real con respuestas `200`, `201`, `204`, `404` y `503`, timeout, cancelación y fallo de conexión. No depende de servicios externos.
 
 ## Scripts
 

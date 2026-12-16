@@ -1,11 +1,6 @@
 import type { ApiResponse, HttpHeaders, HttpMethod, HttpTransport } from "./types";
 import { HttpError } from "./HttpError";
 
-/**
- * Implementación por defecto de HttpTransport usando la API `fetch` nativa.
- * Normaliza cualquier error (de red, timeout, o respuesta no-2xx) a HttpError,
- * de forma que el HttpClient y los consumidores solo necesitan manejar un tipo de error.
- */
 export class FetchHttpTransport implements HttpTransport {
   async request<T>(
     method: HttpMethod,
@@ -28,8 +23,7 @@ export class FetchHttpTransport implements HttpTransport {
         signal: options.signal,
       });
     } catch (cause) {
-      // Error de red, CORS, o abort/timeout: no hay respuesta HTTP.
-      throw new HttpError("Network error: no se pudo completar la petición", 0, undefined, cause);
+      throw requestFailure(cause, options.signal);
     }
 
     const responseHeaders: HttpHeaders = {};
@@ -37,12 +31,17 @@ export class FetchHttpTransport implements HttpTransport {
       responseHeaders[key] = value;
     });
 
-    const rawBody = await response.text();
+    let rawBody: string;
+    try {
+      rawBody = await response.text();
+    } catch (cause) {
+      throw requestFailure(cause, options.signal);
+    }
     const parsedBody = rawBody ? safeJsonParse(rawBody) : undefined;
 
     if (!response.ok) {
       throw new HttpError(
-        `Request failed with status ${response.status}`,
+        `La petición falló con estado ${response.status}`,
         response.status,
         parsedBody
       );
@@ -54,6 +53,12 @@ export class FetchHttpTransport implements HttpTransport {
       headers: responseHeaders,
     };
   }
+}
+
+function requestFailure(cause: unknown, signal?: AbortSignal): HttpError {
+  return signal?.aborted
+    ? new HttpError("La petición fue cancelada", 0, undefined, cause, "aborted")
+    : new HttpError("No se pudo conectar con el servidor", 0, undefined, cause, "network");
 }
 
 function safeJsonParse(text: string): unknown {

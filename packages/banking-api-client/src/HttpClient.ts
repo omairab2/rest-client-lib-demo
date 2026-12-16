@@ -8,17 +8,8 @@ import type {
   RequestState,
 } from "./types";
 import { FetchHttpTransport } from "./FetchHttpTransport";
+import { HttpError } from "./HttpError";
 
-/**
- * Cliente HTTP configurable y agnóstico de framework.
- *
- * No conoce ningún dominio de negocio (cuentas, movimientos, etc.) — solo
- * estandariza cómo se configuran endpoints/headers, cómo se normalizan los
- * errores, y cómo se exponen los estados de carga de una petición.
- *
- * Cada consumidor instancia su propio HttpClient con su baseURL y define
- * sus propios tipos de dominio sobre los métodos genéricos get/post/put/delete.
- */
 export class HttpClient {
   private readonly baseURL: string;
   private headers: HttpHeaders;
@@ -27,6 +18,8 @@ export class HttpClient {
 
   constructor(config: HttpClientConfig, transport?: HttpTransport) {
     this.baseURL = config.baseURL.replace(/\/$/, "");
+    // Los transportes inyectados siguen recibiendo Content-Type JSON, como en 1.0.0.
+    // FetchHttpTransport lo agrega por su cuenta y solo cuando hay body.
     this.headers = transport
       ? { "Content-Type": "application/json", ...config.headers }
       : { ...config.headers };
@@ -34,12 +27,10 @@ export class HttpClient {
     this.transport = transport ?? new FetchHttpTransport();
   }
 
-  /** Setea o reemplaza un header por defecto para todas las peticiones futuras (ej: Authorization tras login). */
   setHeader(key: string, value: string): void {
     this.headers = { ...this.headers, [key]: value };
   }
 
-  /** Elimina un header por defecto (ej: Authorization tras logout). */
   removeHeader(key: string): void {
     const { [key]: _removed, ...rest } = this.headers;
     this.headers = rest;
@@ -71,38 +62,51 @@ export class HttpClient {
     const headers = { ...this.headers, ...config?.headers };
 
     const timeout = config?.timeoutMs ?? this.timeoutMs;
-    const { signal, cleanup } = withTimeout(timeout, config?.signal);
+    const { signal, timedOut, cleanup } = withTimeout(timeout, config?.signal);
 
     try {
       return await this.transport.request<T>(method, url, { headers, body, signal });
+    } catch (error) {
+      if (error instanceof HttpError && error.kind === "aborted" && timedOut()) {
+        throw new HttpError(
+          `La petición superó el tiempo límite de ${timeout} ms`,
+          0,
+          error.body,
+          error.cause,
+          "timeout"
+        );
+      }
+      throw error;
     } finally {
       cleanup();
     }
   }
 }
 
-/**
- * Combina un AbortSignal externo (si lo hay) con un timeout opcional,
- * de forma que cualquiera de los dos pueda cancelar la petición.
- * Usa solo AbortController para no depender de AbortSignal.any/timeout.
- */
+// Usa AbortController para no requerir AbortSignal.any ni AbortSignal.timeout.
 function withTimeout(
   timeoutMs: number | undefined,
   externalSignal?: AbortSignal
-): { signal: AbortSignal | undefined; cleanup: () => void } {
+): { signal: AbortSignal | undefined; timedOut: () => boolean; cleanup: () => void } {
   if (!timeoutMs) {
-    return { signal: externalSignal, cleanup: () => {} };
+    return { signal: externalSignal, timedOut: () => false, cleanup: () => {} };
   }
 
   const controller = new AbortController();
+  let expired = false;
   const abort = () => controller.abort();
-  const timer = setTimeout(abort, timeoutMs);
+  const timer = setTimeout(() => {
+    if (controller.signal.aborted) return;
+    expired = true;
+    abort();
+  }, timeoutMs);
 
   if (externalSignal?.aborted) abort();
   else externalSignal?.addEventListener("abort", abort);
 
   return {
     signal: controller.signal,
+    timedOut: () => expired,
     cleanup: () => {
       clearTimeout(timer);
       externalSignal?.removeEventListener("abort", abort);
@@ -110,11 +114,7 @@ function withTimeout(
   };
 }
 
-/**
- * Helper reutilizable para manejar el patrón {data, loading, error} sin
- * depender de ningún framework. Los adaptadores de UI (React, Angular, etc.)
- * pueden envolver esto en un hook/signal, pero la lógica vive acá, una sola vez.
- */
+/** Emite un estado de carga y luego uno de éxito o error. */
 export async function runRequest<T>(
   request: () => Promise<ApiResponse<T>>,
   onStateChange: (state: RequestState<T>) => void

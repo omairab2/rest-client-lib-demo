@@ -1,5 +1,5 @@
 export { HttpClient, runRequest } from "./HttpClient";
-export { HttpError } from "./HttpError";
+export { HttpError, type HttpErrorKind } from "./HttpError";
 export { FetchHttpTransport } from "./FetchHttpTransport";
 export type {
   ApiResponse,

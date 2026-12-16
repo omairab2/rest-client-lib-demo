@@ -66,6 +66,7 @@ jobs:
         with:
           name: banking-api-client-package
           path: packages/banking-api-client/*.tgz
+          if-no-files-found: error
 
       - name: Assemble Pages site
         if: github.event_name == 'push'
@@ -81,9 +82,38 @@ jobs:
         with:
           path: site
 
+  verify-package:
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: banking-api-client-package
+          path: ${{ runner.temp }}/banking-api-client-smoke
+
+      - name: Install, compile and run ESM and CommonJS consumers
+        working-directory: ${{ runner.temp }}/banking-api-client-smoke
+        run: |
+          npm init --yes
+          npm install --no-audit --no-fund --save-exact ./banking-api-client-*.tgz typescript@5.9.3 @types/node@22.20.8
+          cp "$GITHUB_WORKSPACE/.github/fixtures/banking-api-consumer.ts" smoke.mts
+          cp smoke.mts smoke.cts
+          ./node_modules/.bin/tsc --strict --module node16 smoke.mts smoke.cts
+          node smoke.mjs
+          node smoke.cjs
+
   deploy-demo:
     if: github.event_name == 'push'
-    needs: test-and-build
+    needs: [test-and-build, verify-package]
     runs-on: ubuntu-latest
     permissions:
       pages: write

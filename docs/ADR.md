@@ -18,7 +18,7 @@ Decisiones de diseño de `banking-api-client` y su justificación: por qué se t
 
 ## 3. Errores normalizados en una sola clase (`HttpError`)
 
-**Decisión:** El transporte por defecto presenta fallos de red, timeout y respuestas HTTP no exitosas como `HttpError`, con `statusCode` (`0` si `fetch` falla sin obtener una respuesta) y el `body` de la respuesta si existe.
+**Decisión:** El transporte por defecto presenta fallos de red, timeout, cancelación y respuestas HTTP no exitosas como `HttpError`. Incluye `kind` (`"http"`, `"network"`, `"timeout"` o `"aborted"`), `statusCode` (`0` si no se obtuvo una respuesta) y el `body` de la respuesta si existe.
 
 **Por qué:** Los consumidores pueden identificar el error con `error instanceof HttpError` sin duplicar la normalización. Cada app conserva la decisión sobre el mensaje y la acción de recuperación.
 

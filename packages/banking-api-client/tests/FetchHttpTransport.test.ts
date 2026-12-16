@@ -45,6 +45,6 @@ describe("FetchHttpTransport", () => {
       .catch((reason: unknown) => reason);
 
     expect(error).toBeInstanceOf(HttpError);
-    expect(error).toMatchObject({ statusCode: 0, isApiError: false, cause });
+    expect(error).toMatchObject({ statusCode: 0, kind: "network", isApiError: false, cause });
   });
 });

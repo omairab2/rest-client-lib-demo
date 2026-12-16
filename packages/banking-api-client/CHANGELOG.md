@@ -2,6 +2,19 @@
 
 Todas las versiones de `banking-api-client` se documentan aquí siguiendo [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.1.0]
+
+### Added
+- `HttpError.kind` distingue `"http"`, `"network"`, `"timeout"` y `"aborted"`, sin necesidad de inspeccionar `cause`. `statusCode` conserva sus valores anteriores.
+- Se exporta el tipo `HttpErrorKind`.
+
+### Changed
+- Los mensajes de `HttpError` están en español.
+
+### Fixed
+- Las importaciones ESM y CommonJS resuelven sus propias declaraciones de TypeScript.
+- Una cancelación o un timeout mientras se lee el cuerpo de la respuesta también se normaliza como `HttpError`.
+
 ## [1.0.1]
 
 ### Fixed
