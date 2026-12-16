@@ -2,7 +2,7 @@
 
 Todas las versiones de `banking-api-client` se documentan aquí siguiendo [Semantic Versioning](https://semver.org/lang/es/).
 
-## [Unreleased]
+## [1.1.1]
 
 ### Changed
 - Se agregó JSDoc a toda la API pública (`HttpClient`, `HttpError`, `runRequest`, `FetchHttpTransport` y los tipos de `types.ts`). No cambia ningún comportamiento ni firma; el editor ahora muestra esa documentación como tooltip al instalar el `.tgz`.
