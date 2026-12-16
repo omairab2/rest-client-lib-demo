@@ -3,6 +3,8 @@
   "private": true,
   "version": "0.0.0",
   "description": "Librería TypeScript para consumo estandarizado de servicios REST, con dos consumidores de ejemplo (Cuentas y Movimientos).",
+  "author": "Omaira Berroterán <omairabb2@gmail.com> (https://www.linkedin.com/in/omaira-berroteran-413345120)",
+  "license": "MIT",
   "scripts": {
     "build": "pnpm --filter ./packages/banking-api-client build",
     "dev": "pnpm build && pnpm --parallel --filter app-portal --filter app-accounts --filter app-movements dev",

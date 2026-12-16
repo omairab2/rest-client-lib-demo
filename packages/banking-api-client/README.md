@@ -192,3 +192,7 @@ La librería tiene 21 pruebas con Vitest:
 ## Versionamiento
 
 La versión actual es **1.1.0**. La librería sigue [Semantic Versioning](https://semver.org/lang/es/): las correcciones compatibles son `PATCH`, las capacidades nuevas compatibles son `MINOR` y cualquier cambio que rompa la API pública es `MAJOR`. Ver [docs/ADR.md](../../docs/ADR.md#5-versionamiento-y-evolución) y [CHANGELOG.md](./CHANGELOG.md).
+
+## Autoría y licencia
+
+Desarrollado por **Omaira Berroterán**, Software Engineer · [omairabb2@gmail.com](mailto:omairabb2@gmail.com) · [LinkedIn](https://www.linkedin.com/in/omaira-berroteran-413345120), con asistencia de GitHub Copilot. Proyecto de demostración distribuido bajo la [licencia MIT](./LICENSE), sin garantías.

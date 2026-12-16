@@ -86,3 +86,17 @@ Para ejecutar los ejemplos en local, usa `pnpm dev` después de instalar depende
 
 La demo usa **Nunito Sans**, distribuida localmente mediante Fontsource bajo SIL Open Font License 1.1.
 
+## Autoría y licencia
+
+Desarrollado por **Omaira Berroterán**, Software Engineer · [omairabb2@gmail.com](mailto:omairabb2@gmail.com) · [LinkedIn](https://www.linkedin.com/in/omaira-berroteran-413345120).
+
+El proyecto se desarrolló con asistencia de **GitHub Copilot**. El diseño, las decisiones técnicas y la revisión del código son de la autora.
+
+Es un **proyecto de demostración** creado con fines educativos y de portafolio:
+
+- Los datos, cuentas y movimientos son **ficticios** y no se ejecutan operaciones reales.
+- No está afiliado, patrocinado ni respaldado por ninguna entidad bancaria o empresa.
+- Se ofrece «tal cual», sin garantías ni soporte. Antes de usarlo en producción, evalúa por tu cuenta su seguridad y su idoneidad.
+
+El código se distribuye bajo la [licencia MIT](./LICENSE): puedes usarlo, copiarlo, modificarlo y distribuirlo libremente, incluso con fines comerciales, siempre que conserves el aviso de copyright y de licencia.
+
