@@ -28,7 +28,7 @@ describe("MovementsList mutations", () => {
     fireEvent.change(screen.getByLabelText("Concepto"), { target: { value: "Actualizado" } });
     fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
     expect(screen.getByRole("button", { name: "Guardando…" })).toBeDisabled();
-    expect(update).toHaveBeenCalledWith({ ...movement, title: "Actualizado" }, undefined);
+    expect(update).toHaveBeenCalledWith({ ...movement, title: "Actualizado" });
     resolveUpdate({ data: { ...movement, title: "Actualizado" }, status: 200, headers: {} });
     expect(await screen.findByRole("heading", { name: "Actualizado" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Cambios guardados");
@@ -58,7 +58,7 @@ describe("MovementsList mutations", () => {
     fireEvent.click(screen.getByRole("button", { name: "Eliminar" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar eliminación" }));
     expect(await screen.findByRole("status")).toHaveTextContent("Movimiento eliminado");
-    expect(remove).toHaveBeenCalledWith(1, undefined);
+    expect(remove).toHaveBeenCalledWith(1);
     expect(screen.queryByRole("heading", { name: "Original" })).not.toBeInTheDocument();
   });
 

@@ -78,8 +78,8 @@ Las pruebas de integración de la librería levantan un servidor HTTP local, sin
 **[Probar la demo publicada](https://omairab2.github.io/rest-client-lib-demo/)**. No requiere instalación ni un backend.
 
 - **Cuentas** muestra consultas, detalle, carga y errores. **Movimientos** añade registro, edición y eliminación simulados.
-- Cuentas instala su cliente HTTP desde el `.tgz` de la [release v1.0.1](https://github.com/omairab2/rest-client-lib-demo/releases/tag/v1.0.1). Movimientos y el adaptador compartido de estados usan la dependencia del workspace.
-- En **Escenarios de demo**, elige **Servicio no disponible · 503** para ver cómo se presenta un error en los consumidores. Usa **Restablecer escenario** para volver al modo normal sin borrar los datos.
+- Cuentas instala su cliente HTTP desde el `.tgz` de la [release v1.0.1](https://github.com/omairab2/rest-client-lib-demo/releases/tag/v1.0.1) y Movimientos desde el de la [v1.1.0](https://github.com/omairab2/rest-client-lib-demo/releases/tag/v1.1.0). Así cada consumidor adopta una versión a su ritmo. El adaptador compartido de estados usa la dependencia del workspace.
+- Para ver un error, elige **No encontrado · 404** en **Escenarios de demo** y abre el detalle de una cuenta: el listado sigue disponible y Cuentas muestra «Esta cuenta no existe (código 404)». Usa **Restablecer escenario** para volver al modo normal sin borrar los datos.
 - El portal, la interfaz React y la API simulada con MSW se incluyen **solo como ejemplos de integración**. No forman parte del paquete instalable. Los cambios sobre los datos ficticios se mantienen en memoria y se pierden al recargar.
 
 Para ejecutar los ejemplos en local, usa `pnpm dev` después de instalar dependencias y abre `http://localhost:4410`. GitHub Actions publica el portal y ambos ejemplos como un solo sitio en GitHub Pages al pasar las verificaciones en `main`.

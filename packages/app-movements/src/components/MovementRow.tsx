@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useEffect, useId, useState, type FormEvent } from "react";
-import { ErrorBanner, requestErrorMessage, useDemoRequestConfig } from "demo-ui";
+import { ErrorBanner, requestErrorMessage } from "demo-ui";
 import { deleteMovement, updateMovement, type Movement } from "../api/movementsApi";
 
 interface MovementRowProps {
@@ -12,7 +12,6 @@ interface MovementRowProps {
 
 export function MovementRow({ movement, onUpdate, onDeleteStart, onDelete }: MovementRowProps) {
   const fieldId = useId();
-  const requestConfig = useDemoRequestConfig();
   const [title, setTitle] = useState(movement.title);
   const [body, setBody] = useState(movement.body);
   const [editing, setEditing] = useState(false);
@@ -32,7 +31,7 @@ export function MovementRow({ movement, onUpdate, onDeleteStart, onDelete }: Mov
     setError(null);
     setMessage("");
     try {
-      const response = await updateMovement({ ...movement, title: title.trim(), body: body.trim() }, requestConfig("PUT"));
+      const response = await updateMovement({ ...movement, title: title.trim(), body: body.trim() });
       onUpdate(response.data);
       setEditing(false);
       setMessage("Cambios guardados.");
@@ -49,7 +48,7 @@ export function MovementRow({ movement, onUpdate, onDeleteStart, onDelete }: Mov
     setError(null);
     setMessage("");
     try {
-      await deleteMovement(movement.id, requestConfig("DELETE"));
+      await deleteMovement(movement.id);
       onDelete(movement.id);
     } catch (error) {
       setError(requestErrorMessage(error, "No se pudo eliminar el movimiento."));

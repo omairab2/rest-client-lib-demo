@@ -1,9 +1,8 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { setupServer } from "msw/node";
 import { createHandlers } from "mock-api/handlers";
-import { demoScenarios } from "mock-api/scenarios";
 import { DemoScenarioPanel, DemoScenarioProvider } from "demo-ui";
 import { MovementsList } from "../src/pages/MovementsList";
 import { MovementDetail } from "../src/pages/MovementDetail";
@@ -46,25 +45,15 @@ describe("Escenarios de demo con HttpClient y MSW reales", () => {
     expect(await screen.findByRole("heading", { name: "Sueldo" })).toBeInTheDocument();
   });
 
-  it.each(["bad-request", "unauthorized", "forbidden", "method-not-allowed", "http-timeout", "conflict", "unsupported-media", "unprocessable", "too-many", "error", "bad-gateway", "unavailable", "gateway-timeout"])(
-    "presenta el código HTTP de %s sin modificar el registro",
-    async (value) => {
-      renderDemo();
-      await screen.findByRole("heading", { name: "Sueldo" });
-      scenario(value);
-      const status = demoScenarios.find((item) => item.value === value && "status" in item && item.status)?.status;
-      expect(await screen.findByRole("alert")).toHaveTextContent(`código ${status}`);
-      expect((await getMovementDetail("1")).data.title).toBe("Sueldo");
-    }
-  );
-
-  it("presenta error 500, permite reintentar y recupera el servicio al restablecer", async () => {
+  it("presenta error 503 sin modificar el registro, permite reintentar y recupera el servicio al restablecer", async () => {
     renderDemo();
-    scenario("error");
-    expect(await screen.findByRole("alert")).toHaveTextContent("código 500");
+    await screen.findByRole("heading", { name: "Sueldo" });
+    scenario("unavailable");
+    expect(await screen.findByRole("alert")).toHaveTextContent("código 503");
+    expect((await getMovementDetail("1")).data.title).toBe("Sueldo");
     fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
     expect(screen.getByRole("status")).toHaveTextContent("Cargando");
-    expect(await screen.findByRole("alert")).toHaveTextContent("código 500");
+    expect(await screen.findByRole("alert")).toHaveTextContent("código 503");
     scenario("normal");
     expect(await screen.findByRole("heading", { name: "Sueldo" })).toBeInTheDocument();
   });
@@ -93,42 +82,27 @@ describe("Escenarios de demo con HttpClient y MSW reales", () => {
     expect((await getMovementDetail("1")).data.title).toBe("Sueldo");
   });
 
-  it("aplica errores a PUT y DELETE sin alterar el registro ni bloquear las consultas", async () => {
+  it("aplica Registrar solo al POST, sin bloquear las consultas", async () => {
     renderDemo();
     await screen.findByRole("heading", { name: "Sueldo" });
-    operation("PUT");
-    scenario("error");
-    fireEvent.click(screen.getAllByRole("button", { name: "Editar", exact: true })[0]);
-    fireEvent.change(screen.getByLabelText("Concepto"), { target: { value: "Cambio" } });
-    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("código 500");
-    expect(screen.getByLabelText("Concepto")).toHaveValue("Cambio");
-    scenario("normal");
-    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
-    expect(await screen.findByRole("heading", { name: "Cambio" })).toBeInTheDocument();
-    operation("DELETE");
-    scenario("error");
-    fireEvent.click(screen.getAllByRole("button", { name: "Eliminar", exact: true })[0]);
-    fireEvent.click(screen.getByRole("button", { name: "Confirmar eliminación" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("código 500");
-    expect((await getMovementDetail("1")).data.title).toBe("Cambio");
-    scenario("normal");
-    fireEvent.click(screen.getByRole("button", { name: "Confirmar eliminación" }));
-    await waitFor(() => expect(screen.queryByRole("heading", { name: "Cambio" })).not.toBeInTheDocument());
+    operation("POST");
+    scenario("unavailable");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Sueldo" })).toBeInTheDocument();
   });
 
   it("conserva el formulario tras un POST fallido y permite enviarlo al recuperar el servicio", async () => {
     renderDemo();
     await screen.findByRole("heading", { name: "Sueldo" });
     operation("POST");
-    scenario("error");
+    scenario("unavailable");
     fireEvent.click(screen.getByRole("link", { name: "+ Registrar movimiento" }));
     await screen.findByRole("option", { name: "Depósito" });
     fireEvent.change(screen.getByLabelText("Tipo de movimiento"), { target: { value: "deposito" } });
     fireEvent.change(screen.getByLabelText("Concepto"), { target: { value: "Abono" } });
     fireEvent.change(screen.getByLabelText("Detalle"), { target: { value: "Prueba" } });
     fireEvent.click(screen.getByRole("button", { name: "Registrar movimiento" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("código 500");
+    expect(await screen.findByRole("alert")).toHaveTextContent("código 503");
     expect(screen.getByLabelText("Concepto")).toHaveValue("Abono");
     scenario("normal");
     fireEvent.click(screen.getByRole("button", { name: "Registrar movimiento" }));

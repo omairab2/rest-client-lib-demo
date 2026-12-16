@@ -11,15 +11,14 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "mock-api": "workspace:*",
+    "banking-api-client": "https://github.com/omairab2/rest-client-lib-demo/releases/download/v1.1.0/banking-api-client-1.1.0.tgz",
     "demo-ui": "workspace:*",
-    "banking-api-client": "workspace:*",
+    "mock-api": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.1.1"
   },
   "devDependencies": {
-    "msw": "^2.7.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.1.0",
     "@types/node": "^26.6.12",
@@ -28,6 +27,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "autoprefixer": "^10.4.20",
     "jsdom": "^25.0.1",
+    "msw": "^2.7.0",
     "oxlint": "^1.97.0",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
