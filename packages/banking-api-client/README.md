@@ -6,6 +6,18 @@ El nombre refleja la demo bancaria, pero su implementación no conoce ningún do
 
 ## Instalación
 
+### Desde GitHub Releases
+
+Descarga [`banking-api-client-1.0.0.tgz`](https://github.com/omairab2/rest-client-lib-demo/releases/download/v1.0.0/banking-api-client-1.0.0.tgz) de la [release pública](https://github.com/omairab2/rest-client-lib-demo/releases/tag/v1.0.0). No necesitas cuenta ni token. Guarda el archivo en la raíz de tu proyecto y usa el gestor de paquetes que ya tengas:
+
+```bash
+npm install ./banking-api-client-1.0.0.tgz
+# o: pnpm add ./banking-api-client-1.0.0.tgz
+# o: yarn add ./banking-api-client-1.0.0.tgz
+```
+
+### Dentro del monorepo
+
 Dentro de este monorepo, cualquier paquete en `packages/` puede declararla como dependencia de workspace:
 
 ```json

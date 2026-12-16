@@ -1,6 +1,6 @@
 # banking-api-client
 
-**[▶ Abrir la demo en el navegador](https://omairab2.github.io/rest-client-lib-demo/)**
+**[Descargar la librería (.tgz)](https://github.com/omairab2/rest-client-lib-demo/releases/download/v1.0.0/banking-api-client-1.0.0.tgz)** · **[Abrir la demo en el navegador](https://omairab2.github.io/rest-client-lib-demo/)**
 
 No requiere instalación ni un backend. En el portal puedes consultar una cuenta, registrar un movimiento simulado o activar **Servicio no disponible · 503** desde **Escenarios de demo**. Cuentas y Movimientos usan la misma librería y deciden cómo mostrar sus resultados y errores.
 
