@@ -1,12 +1,14 @@
-# rest-client-lib-demo
+# banking-api-client
 
-Monorepo con una librería TypeScript (`banking-api-client`) para el consumo estandarizado de servicios REST — operaciones HTTP tipadas, manejo centralizado de errores y estados de carga — y dos aplicaciones React independientes que la consumen como dependencia de workspace, sin duplicar lógica entre ellas.
+**[▶ Abrir la demo en el navegador](https://omairab2.github.io/rest-client-lib-demo/)**
 
-## Contexto
+No requiere instalación ni un backend. En el portal puedes consultar una cuenta, registrar un movimiento simulado o activar **Servicio no disponible · 503** desde **Escenarios de demo**. Cuentas y Movimientos usan la misma librería y deciden cómo mostrar sus resultados y errores.
 
-Ejercicio de arquitectura "frontend platform engineering": simula el caso de múltiples equipos de un mismo producto implementando capacidades comunes de forma independiente, y propone una librería compartida como solución.
+## Qué ofrece la librería
 
-[Abrir la demo de la librería](https://omairab2.github.io/rest-client-lib-demo/). El portal reúne los dos ejemplos interactivos; no necesita un backend ni una cuenta bancaria.
+`banking-api-client` es una librería TypeScript para consumir APIs REST sin depender de un framework. Centraliza peticiones `GET`, `POST`, `PUT` y `DELETE` con respuestas tipadas, encabezados configurables, errores normalizados y un helper para manejar los estados de carga. Las dos aplicaciones React del repositorio son ejemplos de integración, no dependencias de la librería.
+
+[Instalación, paquete distribuible y ejemplos de uso](./packages/banking-api-client/README.md)
 
 ## Estructura
 
@@ -60,8 +62,6 @@ pnpm dev:movements    # en otra terminal
 
 `dev:accounts` y `dev:movements` usan los puertos 4210 y 4310, respectivamente.
 
-Para publicar el portal, despliega primero ambos consumidores y define `VITE_ACCOUNTS_URL` y `VITE_MOVEMENTS_URL` con sus URL públicas **antes de compilar** el portal. Los servidores deben permitir que el portal los inserte en iframes mediante sus políticas `Content-Security-Policy` y `X-Frame-Options`. El portal es una composición de aplicaciones independientes, no una arquitectura de microfrontends.
-
 ### Pruebas
 
 ```bash
@@ -95,7 +95,7 @@ Los controles solo configuran peticiones de esta demo: MSW interpreta el header 
 
 `demo-ui` también unifica la cabecera de las apps, los skeletons y los mensajes de error con reintento. Los consumidores conservan sus pantallas y lógica de dominio; comparten el estilo visual y los estados de petición, no una dependencia entre aplicaciones.
 
-La presentación toma como referencia los colores de [Vía BCP](https://www.viabcp.com/tarjetas/tarjeta-respaldo): azul `#002A8D` y naranja `#FF7800`. La tipografía es **Nunito Sans**, una alternativa libre distribuida localmente mediante Fontsource bajo SIL Open Font License 1.1. No se muestra la licencia en la interfaz. No se incluye la fuente Flexo ni el logotipo oficial. Para permitir texto blanco legible, los botones principales usan una variante naranja más oscura (`#BF4F00`); guardar usa azul y confirmar eliminación usa rojo. Esta es una demo técnica no oficial, no un canal bancario.
+La demo usa **Nunito Sans**, distribuida localmente mediante Fontsource bajo SIL Open Font License 1.1.
 
 Los mocks evitan aplicar escrituras abortadas durante la demora. En un backend real, un timeout o una cancelación **no garantiza** que el servidor no haya procesado una escritura: antes de reintentar hay que comprobar su resultado y, cuando corresponda, usar idempotencia.
 
@@ -126,8 +126,4 @@ Ver [docs/ADR.md](./docs/ADR.md) para el detalle y la justificación de cada dec
 [.github/workflows/ci.yml](./.github/workflows/ci.yml) ejecuta en cada push/PR: typecheck, lint, tests (unitarios + integración) y build de los tres paquetes, además de generar el paquete distribuible de `banking-api-client` (`pnpm pack`) como artifact.
 
 Los pushes a `main` también publican un único sitio en GitHub Pages después de que pasen las pruebas. Los dos consumidores viven en las subcarpetas `cuentas/` y `movimientos/`, con rutas de detalle mediante `#` y un service worker de MSW por subcarpeta. El despliegue no publica la librería en npm.
-
-## Documentación por paquete
-
-- [packages/banking-api-client/README.md](./packages/banking-api-client/README.md) — instalación, uso y ejemplos de la librería.
 
