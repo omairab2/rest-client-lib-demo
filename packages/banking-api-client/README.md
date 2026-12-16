@@ -38,7 +38,8 @@ Si prefieres generar el `.tgz` localmente, ejecuta `pnpm build` y luego `pnpm pa
 import { HttpClient } from "banking-api-client";
 
 const client = new HttpClient({
-  baseURL: "https://jsonplaceholder.typicode.com",
+  baseURL: "https://api.example.com",
+  headers: { "X-App": "cuentas" },
   timeoutMs: 8000,
 });
 
@@ -48,12 +49,16 @@ interface Account {
 }
 
 // GET tipado
-const response = await client.get<Account[]>("/users");
-console.log(response.data); // Account[]
+const { data, status } = await client.get<Account[]>("/accounts");
 
-// POST
-await client.post<Account>("/users", { name: "Nueva cuenta" });
+// POST con body JSON
+await client.post<Account>("/accounts", { name: "Nueva cuenta" });
+
+// Encabezados u otras opciones solo para esta petición
+await client.get<Account>("/accounts/1", { headers: { "X-Trace-Id": "abc-123" } });
 ```
+
+Cada respuesta incluye `data`, `status` y `headers`. El tipo genérico describe lo que esperas recibir; no valida el JSON en tiempo de ejecución.
 
 El transporte por defecto serializa el body como JSON y añade `Content-Type: application/json` si no configuraste otro. Si no hay body, no añade ese encabezado; si lo configuras explícitamente, sí se envía.
 
@@ -61,6 +66,29 @@ El transporte por defecto serializa el body como JSON y añade `Content-Type: ap
 
 - **El body siempre se serializa con `JSON.stringify`**, aunque configures otro `Content-Type`. Para enviar `FormData` u otro formato, inyecta un `HttpTransport` propio.
 - **Una respuesta sin cuerpo, como `204`, devuelve `data: undefined`.** Decláralo en el tipo, por ejemplo `client.delete<void>(...)`.
+
+## API pública
+
+| Export | Para qué sirve |
+|---|---|
+| `HttpClient` | `get`, `post`, `put` y `delete` tipados; `setHeader` y `removeHeader` para encabezados por defecto. |
+| `HttpError` y `HttpErrorKind` | Error normalizado con `kind`, `statusCode`, `body` y `cause`. |
+| `runRequest` | Publica los estados `{ data, loading, error }` de una petición sin depender de un framework. |
+| `FetchHttpTransport` y `HttpTransport` | Transporte por defecto basado en `fetch` y el contrato para reemplazarlo. |
+| `ApiResponse`, `HttpClientConfig`, `RequestConfig`, `RequestState`, `HttpHeaders`, `HttpMethod` | Tipos de configuración y respuesta. |
+
+## Timeout y cancelación
+
+`timeoutMs` se puede definir para todo el cliente o por petición. Para cancelar una petición que ya no necesitas, por ejemplo al salir de una pantalla, pasa un `AbortSignal`:
+
+```ts
+const controller = new AbortController();
+const request = client.get<Account[]>("/accounts", { signal: controller.signal, timeoutMs: 3000 });
+
+controller.abort(); // la petición falla con HttpError de kind "aborted"
+```
+
+Ambos mecanismos funcionan juntos: la petición se cancela con lo que ocurra primero. Cancelar un `POST` deja de esperar la respuesta, pero no deshace lo que el servidor ya pudo haber guardado.
 
 ## Compatibilidad
 
@@ -85,18 +113,24 @@ Cualquier falla (red, timeout, cancelación o respuesta HTTP no exitosa) se norm
 | `"network"` | No se pudo conectar con el servidor. | `0` |
 
 ```ts
-import { HttpClient, HttpError } from "banking-api-client";
+import { HttpError } from "banking-api-client";
 
 try {
-  await client.get("/users/999999");
+  await client.get<Account>("/accounts/999");
 } catch (error) {
-  if (error instanceof HttpError) {
-    console.log(error.kind);       // "http"
-    console.log(error.statusCode); // 404
-    console.log(error.body);       // body de la respuesta, si existe
+  if (!(error instanceof HttpError)) throw error;
+
+  if (error.kind === "http" && error.statusCode === 404) {
+    showMessage("Esta cuenta no existe.");
+  } else if (error.kind === "timeout" || error.kind === "network") {
+    showRetry("El servicio no respondió. Inténtalo de nuevo.");
+  } else if (error.kind === "aborted") {
+    // El consumidor canceló la petición; normalmente no se muestra nada.
   }
 }
 ```
+
+La librería identifica el fallo; cada aplicación decide qué mensaje mostrar y cómo recuperarse. `error.body` contiene el cuerpo de la respuesta de error, si existe, y `error.cause` el error original.
 
 Con un `HttpTransport` propio, `HttpClient` solo reclasifica como `"timeout"` los errores `"aborted"` causados por su tiempo límite. Los demás errores llegan tal como los lanza ese transporte.
 
@@ -108,7 +142,7 @@ Con un `HttpTransport` propio, `HttpClient` solo reclasifica como `"timeout"` lo
 import { runRequest } from "banking-api-client";
 
 await runRequest(
-  () => client.get<Account[]>("/users"),
+  () => client.get<Account[]>("/accounts"),
   (state) => {
     // state.loading, state.data, state.error
   }
@@ -140,7 +174,10 @@ const mockTransport = {
 const client = new HttpClient({ baseURL: "https://api.test" }, mockTransport);
 ```
 
-Ver [`tests/HttpClient.test.ts`](./tests/HttpClient.test.ts) y [`tests/FetchHttpTransport.test.ts`](./tests/FetchHttpTransport.test.ts) para pruebas unitarias. [`tests/integration.test.ts`](./tests/integration.test.ts) levanta un servidor HTTP local y prueba el transporte `fetch` real con respuestas `200`, `201`, `204`, `404` y `503`, timeout, cancelación y fallo de conexión. No depende de servicios externos.
+La librería tiene 21 pruebas con Vitest:
+
+- **Unitarias:** [`HttpClient.test.ts`](./tests/HttpClient.test.ts), [`FetchHttpTransport.test.ts`](./tests/FetchHttpTransport.test.ts) y [`runRequest.test.ts`](./tests/runRequest.test.ts) cubren métodos, encabezados, rutas, errores, timeout, cancelación y estados de carga.
+- **Integración:** [`integration.test.ts`](./tests/integration.test.ts) levanta un servidor HTTP local y prueba el transporte `fetch` real con respuestas `200`, `201`, `204`, `404` y `503`, timeout, cancelación y fallo de conexión. No depende de servicios externos.
 
 ## Scripts
 
@@ -154,4 +191,4 @@ Ver [`tests/HttpClient.test.ts`](./tests/HttpClient.test.ts) y [`tests/FetchHttp
 
 ## Versionamiento
 
-Ver [docs/ADR.md](../../docs/ADR.md#5-versionamiento-y-evolución) y [CHANGELOG.md](./CHANGELOG.md).
+La versión actual es **1.1.0**. La librería sigue [Semantic Versioning](https://semver.org/lang/es/): las correcciones compatibles son `PATCH`, las capacidades nuevas compatibles son `MINOR` y cualquier cambio que rompa la API pública es `MAJOR`. Ver [docs/ADR.md](../../docs/ADR.md#5-versionamiento-y-evolución) y [CHANGELOG.md](./CHANGELOG.md).
