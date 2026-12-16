@@ -23,9 +23,9 @@ Cliente HTTP reutilizable para aplicaciones web en TypeScript. `banking-api-clie
 Descarga el `.tgz` de la [release pública](https://github.com/omairab2/rest-client-lib-demo/releases/latest) e instálalo con el gestor de paquetes que ya use tu proyecto:
 
 ```bash
-npm install ./banking-api-client-1.1.0.tgz
-# o: pnpm add ./banking-api-client-1.1.0.tgz
-# o: yarn add ./banking-api-client-1.1.0.tgz
+npm install ./banking-api-client-1.1.1.tgz
+# o: pnpm add ./banking-api-client-1.1.1.tgz
+# o: yarn add ./banking-api-client-1.1.1.tgz
 ```
 
 ```ts
@@ -78,7 +78,7 @@ Las pruebas de integración de la librería levantan un servidor HTTP local, sin
 **[Probar la demo publicada](https://omairab2.github.io/rest-client-lib-demo/)**. No requiere instalación ni un backend.
 
 - **Cuentas** muestra consultas, detalle, carga y errores. **Movimientos** añade registro, edición y eliminación simulados.
-- Cuentas instala su cliente HTTP desde el `.tgz` de la [release v1.0.1](https://github.com/omairab2/rest-client-lib-demo/releases/tag/v1.0.1) y Movimientos desde el de la [v1.1.0](https://github.com/omairab2/rest-client-lib-demo/releases/tag/v1.1.0). Así cada consumidor adopta una versión a su ritmo. El adaptador compartido de estados usa la dependencia del workspace.
+- Cuentas instala su cliente HTTP desde el `.tgz` de la [release v1.1.1](https://github.com/omairab2/rest-client-lib-demo/releases/tag/v1.1.1) y Movimientos desde el de la [v1.1.0](https://github.com/omairab2/rest-client-lib-demo/releases/tag/v1.1.0). Así cada consumidor adopta una versión a su ritmo. El adaptador compartido de estados usa la dependencia del workspace.
 - Para ver un error, elige **No encontrado · 404** en **Escenarios de demo** y abre el detalle de una cuenta: el listado sigue disponible y Cuentas muestra «Esta cuenta no existe (código 404)». Usa **Restablecer escenario** para volver al modo normal sin borrar los datos.
 - El portal, la interfaz React y la API simulada con MSW se incluyen **solo como ejemplos de integración**. No forman parte del paquete instalable. Los cambios sobre los datos ficticios se mantienen en memoria y se pierden al recargar.
 

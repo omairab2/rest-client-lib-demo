@@ -11,8 +11,8 @@ importers:
   packages/app-accounts:
     dependencies:
       banking-api-client:
-        specifier: https://github.com/omairab2/rest-client-lib-demo/releases/download/v1.0.1/banking-api-client-1.0.1.tgz
-        version: https://github.com/omairab2/rest-client-lib-demo/releases/download/v1.0.1/banking-api-client-1.0.1.tgz
+        specifier: https://github.com/omairab2/rest-client-lib-demo/releases/download/v1.1.1/banking-api-client-1.1.1.tgz
+        version: https://github.com/omairab2/rest-client-lib-demo/releases/download/v1.1.1/banking-api-client-1.1.1.tgz
       demo-ui:
         specifier: workspace:*
         version: link:../demo-ui
@@ -1299,13 +1299,13 @@ packages:
     resolution: {integrity: sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==}
     engines: {node: 18 || 20 || >=22}
 
-  banking-api-client@https://github.com/omairab2/rest-client-lib-demo/releases/download/v1.0.1/banking-api-client-1.0.1.tgz:
-    resolution: {tarball: https://github.com/omairab2/rest-client-lib-demo/releases/download/v1.0.1/banking-api-client-1.0.1.tgz}
-    version: 1.0.1
-
   banking-api-client@https://github.com/omairab2/rest-client-lib-demo/releases/download/v1.1.0/banking-api-client-1.1.0.tgz:
-    resolution: {integrity: sha512-3C+iVnP5AVkz1XjXo+sbxh5oqfeWiudDsBodFmN1kiTXInndjMwjq+y+Yy27/q6eM9WDoxNYVveIYKnSQfLfTQ==, tarball: https://github.com/omairab2/rest-client-lib-demo/releases/download/v1.1.0/banking-api-client-1.1.0.tgz}
+    resolution: {tarball: https://github.com/omairab2/rest-client-lib-demo/releases/download/v1.1.0/banking-api-client-1.1.0.tgz}
     version: 1.1.0
+
+  banking-api-client@https://github.com/omairab2/rest-client-lib-demo/releases/download/v1.1.1/banking-api-client-1.1.1.tgz:
+    resolution: {integrity: sha512-aqLCEPQ/mBX2Vt8KXTI51lt+sXSmlsojA7cWkAf6lr6WguNu1mVTFRNld4XSVlTd2wkrZrb6XhM8mv966Db2QQ==, tarball: https://github.com/omairab2/rest-client-lib-demo/releases/download/v1.1.1/banking-api-client-1.1.1.tgz}
+    version: 1.1.1
 
   baseline-browser-mapping@2.11.44:
     resolution: {integrity: sha512-PLpJYAY52EQ4M5wQLvf3P4xUN5YkMKgvSj4blxNwUphH7AqgHzXSscLg1xGVHJp0Q7bWAONvTQ8NjUo3R5ERIw==}
@@ -3399,9 +3399,9 @@ snapshots:
 
   balanced-match@4.0.4: {}
 
-  banking-api-client@https://github.com/omairab2/rest-client-lib-demo/releases/download/v1.0.1/banking-api-client-1.0.1.tgz: {}
-
   banking-api-client@https://github.com/omairab2/rest-client-lib-demo/releases/download/v1.1.0/banking-api-client-1.1.0.tgz: {}
+
+  banking-api-client@https://github.com/omairab2/rest-client-lib-demo/releases/download/v1.1.1/banking-api-client-1.1.1.tgz: {}
 
   baseline-browser-mapping@2.11.44: {}
 

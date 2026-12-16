@@ -115,7 +115,7 @@ Quien guarda el estado entre renders y re-renderiza es el framework (`useState` 
 
 **Por qué:** Es el mecanismo estándar para dar tiempo a los consumidores de migrar sin que el cambio los rompa sin aviso, consistente con la sección 5 (SemVer manual).
 
-**Evidencia de que la compatibilidad hacia atrás funciona en la práctica:** Cuentas y Movimientos fijan una versión exacta del `.tgz` (no un rango), no una referencia flotante. Por eso Cuentas puede seguir en v1.0.1 mientras Movimientos ya adoptó v1.1.0 — un `MAJOR` futuro no los rompería a ambos a la vez; cada consumidor migra cuando decide actualizar su `.tgz`.
+**Evidencia de que la compatibilidad hacia atrás funciona en la práctica:** Cuentas y Movimientos fijan una versión exacta del `.tgz` (no un rango), no una referencia flotante. Por eso Cuentas puede estar en v1.1.1 mientras Movimientos adoptó v1.1.0 — un `MAJOR` futuro no los rompería a ambos a la vez; cada consumidor migra cuando decide actualizar su `.tgz`.
 
 ## 12. Distribución vía GitHub Releases, no vía npm
 
@@ -147,7 +147,7 @@ Quien guarda el estado entre renders y re-renderiza es el framework (`useState` 
 
 **Por qué:** El PDF pide demostrar que "los consumidores deberán utilizar la misma librería como dependencia independiente". Dos proyectos separados, cada uno con su propio `package.json`, es la forma más directa de demostrarlo: cada uno declara su propia dependencia y su propia versión, en vez de compartir un único `package.json` con una sola versión de la librería para toda la demo.
 
-**Qué se descartó:** Una sola aplicación con rutas `/cuentas` y `/movimientos` dentro del mismo proyecto. Habría sido más simple de armar, pero no podría instalar dos versiones distintas de `banking-api-client` a la vez (v1.0.1 para una sección, v1.1.0 para la otra), que es justo la prueba de adopción independiente que demuestra la demo publicada.
+**Qué se descartó:** Una sola aplicación con rutas `/cuentas` y `/movimientos` dentro del mismo proyecto. Habría sido más simple de armar, pero no podría instalar dos versiones distintas de `banking-api-client` a la vez (v1.1.1 para una sección, v1.1.0 para la otra), que es justo la prueba de adopción independiente que demuestra la demo publicada.
 
 ## 16. MSW para los servicios REST simulados
 

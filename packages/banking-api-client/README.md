@@ -11,9 +11,9 @@ El nombre refleja la demo bancaria, pero su implementación no conoce ningún do
 Descarga el `.tgz` de la [release pública](https://github.com/omairab2/rest-client-lib-demo/releases/latest). No necesitas cuenta ni token. Guarda el archivo en la raíz de tu proyecto y usa el gestor de paquetes que ya tengas:
 
 ```bash
-npm install ./banking-api-client-1.1.0.tgz
-# o: pnpm add ./banking-api-client-1.1.0.tgz
-# o: yarn add ./banking-api-client-1.1.0.tgz
+npm install ./banking-api-client-1.1.1.tgz
+# o: pnpm add ./banking-api-client-1.1.1.tgz
+# o: yarn add ./banking-api-client-1.1.1.tgz
 ```
 
 El paquete no se publica en npm: `npm install banking-api-client` no instala el artefacto de este repositorio.
@@ -191,7 +191,7 @@ La librería tiene 21 pruebas con Vitest:
 
 ## Versionamiento
 
-La versión actual es **1.1.0**. La librería sigue [Semantic Versioning](https://semver.org/lang/es/): las correcciones compatibles son `PATCH`, las capacidades nuevas compatibles son `MINOR` y cualquier cambio que rompa la API pública es `MAJOR`. Ver [docs/ADR.md](../../docs/ADR.md#5-versionamiento-y-evolución) y [CHANGELOG.md](./CHANGELOG.md).
+La versión actual es **1.1.1**. La librería sigue [Semantic Versioning](https://semver.org/lang/es/): las correcciones compatibles son `PATCH`, las capacidades nuevas compatibles son `MINOR` y cualquier cambio que rompa la API pública es `MAJOR`. Ver [docs/ADR.md](../../docs/ADR.md#5-versionamiento-y-evolución) y [CHANGELOG.md](./CHANGELOG.md).
 
 ## Autoría y licencia
 
